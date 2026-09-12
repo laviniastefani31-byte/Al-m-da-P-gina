@@ -1,0 +1,308 @@
+/* ======================================================
+   ESTÉTICA SCRAPBOOK LITERÁRIO DIGITAL
+   Além da Página — Clube de Leitura
+   ====================================================== */
+
+/* 1. FITAS ADESIVAS (WASHI TAPES) */
+.washi-tape {
+  position: absolute;
+  height: 22px;
+  width: 90px;
+  z-index: 10;
+  pointer-events: none;
+  box-shadow: 0 2px 4px rgba(89, 53, 44, 0.15);
+  opacity: 0.88;
+  background-size: 14px 14px;
+}
+
+.washi-pink {
+  background-color: var(--washi-pink);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.25),
+    rgba(255, 255, 255, 0.25) 3px,
+    transparent 3px,
+    transparent 6px
+  );
+}
+
+.washi-orange {
+  background-color: var(--washi-orange);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.25),
+    rgba(255, 255, 255, 0.25) 3px,
+    transparent 3px,
+    transparent 6px
+  );
+}
+
+.washi-purple {
+  background-color: var(--washi-purple);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.3) 1.5px, transparent 1.5px);
+  background-size: 6px 6px;
+}
+
+.washi-green {
+  background-color: var(--washi-green);
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.2),
+    rgba(255, 255, 255, 0.2) 2px,
+    transparent 2px,
+    transparent 5px
+  );
+}
+
+.washi-yellow {
+  background-color: var(--washi-yellow);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.3),
+    rgba(255, 255, 255, 0.3) 3px,
+    transparent 3px,
+    transparent 7px
+  );
+}
+
+/* Posições das Washi Tapes */
+.tape-top-center {
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1deg);
+}
+
+.tape-top-left {
+  top: -10px;
+  left: 18px;
+  transform: rotate(-3.5deg);
+}
+
+.tape-top-right {
+  top: -10px;
+  right: 18px;
+  transform: rotate(3deg);
+}
+
+.tape-corner-left {
+  top: 6px;
+  left: -20px;
+  transform: rotate(-38deg);
+  width: 75px;
+}
+
+.tape-corner-right {
+  top: 6px;
+  right: -20px;
+  transform: rotate(38deg);
+  width: 75px;
+}
+
+/* 2. CARDS EM ESTILO PAPEL ARTESANAL */
+.paper-card {
+  background-color: #FFFFFF;
+  background-image: linear-gradient(to bottom, #FFFFFF, #FFFDF9);
+  border-radius: var(--radius-md);
+  border: 1.5px solid rgba(232, 207, 169, 0.65);
+  box-shadow: var(--shadow-paper);
+  position: relative;
+  transition: all var(--transition-bounce);
+  padding: 1.5rem;
+}
+
+.paper-card:hover {
+  transform: translateY(-5px) rotate(0deg) !important;
+  box-shadow: var(--shadow-paper-hover);
+  border-color: rgba(242, 138, 165, 0.8);
+}
+
+/* Rotação alternada natural de colagem */
+.scrapbook-grid > *:nth-child(3n+1) {
+  transform: rotate(-0.8deg);
+}
+
+.scrapbook-grid > *:nth-child(3n+2) {
+  transform: rotate(0.6deg);
+}
+
+.scrapbook-grid > *:nth-child(3n+3) {
+  transform: rotate(-0.5deg);
+}
+
+/* 3. ESTILO POLAROID LITERÁRIA */
+.polaroid-card {
+  background-color: #FFFFFF;
+  padding: 0.9rem 0.9rem 1.6rem 0.9rem;
+  border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(89, 53, 44, 0.12);
+  border: 1px solid rgba(232, 207, 169, 0.5);
+  text-align: center;
+  transition: transform var(--transition-bounce);
+}
+
+.polaroid-card:hover {
+  transform: scale(1.03) rotate(0deg) !important;
+  box-shadow: var(--shadow-floating);
+}
+
+.polaroid-caption {
+  font-family: var(--font-handwriting);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-brown-text);
+  margin-top: 0.75rem;
+  line-height: 1.2;
+}
+
+/* 4. FOLHA DE CADERNO COM LINHAS */
+.notebook-sheet {
+  background-color: #FFFDF7;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 27px,
+    rgba(200, 169, 216, 0.3) 28px
+  );
+  border-left: 4px solid var(--color-pink-light);
+  border-radius: var(--radius-sm);
+  padding: 1.5rem 1.5rem 1.5rem 2rem;
+  box-shadow: var(--shadow-paper);
+  position: relative;
+}
+
+/* 5. BORDA RASGADA (TORN PAPER EFFECT) */
+.torn-edge-bottom {
+  position: relative;
+}
+
+.torn-edge-bottom::after {
+  content: '';
+  position: absolute;
+  bottom: -12px;
+  left: 0;
+  right: 0;
+  height: 14px;
+  background-image: radial-gradient(circle at 10px -4px, transparent 12px, var(--color-cream-light) 13px);
+  background-size: 20px 14px;
+  z-index: 5;
+}
+
+/* 6. CLIPE DE PAPEL (PAPERCLIP) */
+.paperclip {
+  position: absolute;
+  top: -14px;
+  right: 28px;
+  width: 22px;
+  height: 38px;
+  border: 3px solid #C09A65;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: 1px 2px 4px rgba(89, 53, 44, 0.2);
+  z-index: 12;
+  pointer-events: none;
+}
+
+/* 7. ALFINETE / PUSHPIN */
+.pushpin {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FFA785, var(--color-dark-orange));
+  box-shadow: 0 3px 5px rgba(89, 53, 44, 0.35);
+  z-index: 12;
+}
+
+.pushpin-pink {
+  background: radial-gradient(circle at 35% 35%, #FFBED2, #D84F76);
+}
+
+.pushpin-purple {
+  background: radial-gradient(circle at 35% 35%, #E3C3F0, var(--color-purple));
+}
+
+/* 8. ADESIVOS E RABISCOS (STICKERS) */
+.sticker-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.8rem;
+  background: #FFFFFF;
+  border: 2px solid var(--color-pink);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-handwriting);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-brown-text);
+  box-shadow: var(--shadow-sticker);
+  transform: rotate(-2deg);
+}
+
+.sticker-seal {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: var(--color-cream);
+  border: 2px dashed var(--color-aura-orange);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sticker);
+  font-family: var(--font-handwriting);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-dark-orange);
+  text-align: center;
+  padding: 4px;
+  transform: rotate(5deg);
+}
+
+/* 9. CARIMBOS RETRÔ */
+.scrap-stamp {
+  display: inline-block;
+  border: 2px solid var(--color-dark-orange);
+  color: var(--color-dark-orange);
+  padding: 0.2rem 0.6rem;
+  font-family: var(--font-title);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-radius: 4px;
+  transform: rotate(-3deg);
+  opacity: 0.88;
+}
+
+/* 10. ELEMENTOS FLUTUANTES SUAVES */
+@keyframes gentle-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1.5deg);
+  }
+}
+
+@keyframes gentle-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.float-slow {
+  animation: gentle-float 4s ease-in-out infinite;
+}
+
+.float-delayed {
+  animation: gentle-float 5s ease-in-out 1.5s infinite;
+}
+
+.pulse-slow {
+  animation: gentle-pulse 3s ease-in-out infinite;
+}

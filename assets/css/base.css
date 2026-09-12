@@ -1,0 +1,215 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fredoka:wght@400;500;600;700&family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap');
+
+/* Reset e Box-Sizing */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--color-brown-text);
+  background-color: var(--color-cream-light);
+  background-image: 
+    radial-gradient(var(--color-paper-beige) 0.65px, transparent 0.65px),
+    radial-gradient(var(--color-paper-beige) 0.65px, var(--color-cream-light) 0.65px);
+  background-size: 26px 26px;
+  background-position: 0 0, 13px 13px;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* Links */
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+/* Imagens */
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Tipografia Base */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-title);
+  color: var(--color-brown-text);
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+p {
+  color: var(--color-brown-muted);
+}
+
+/* Classes Utilitárias de Texto */
+.font-handwriting {
+  font-family: var(--font-handwriting);
+}
+
+.font-title {
+  font-family: var(--font-title);
+}
+
+.font-doodle {
+  font-family: var(--font-doodle);
+}
+
+/* Container Responsivo */
+.container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+/* Botões Estilo Scrapbook */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.65rem 1.4rem;
+  border-radius: var(--radius-pill);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-bounce);
+  text-align: center;
+  position: relative;
+  box-shadow: var(--shadow-paper);
+}
+
+.btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: var(--shadow-paper-hover);
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.btn-primary {
+  background-color: var(--color-aura-orange);
+  color: #FFFFFF;
+}
+.btn-primary:hover {
+  background-color: var(--color-dark-orange);
+}
+
+.btn-pink {
+  background-color: var(--color-pink);
+  color: #FFFFFF;
+}
+.btn-pink:hover {
+  background-color: #E27290;
+}
+
+.btn-purple {
+  background-color: var(--color-purple);
+  color: #FFFFFF;
+}
+.btn-purple:hover {
+  background-color: #794594;
+}
+
+.btn-soft {
+  background-color: var(--color-cream);
+  color: var(--color-brown-text);
+  border: 1.5px solid var(--color-paper-beige);
+}
+.btn-soft:hover {
+  background-color: #FFE6BC;
+}
+
+.btn-sm {
+  font-size: 0.85rem;
+  padding: 0.45rem 0.95rem;
+}
+
+/* Tags e Etiquetas */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  line-height: 1.2;
+}
+
+.tag-orange {
+  background-color: #FFEADB;
+  color: var(--color-dark-orange);
+  border: 1px solid #FFD3B5;
+}
+
+.tag-pink {
+  background-color: var(--color-pink-soft);
+  color: #C84668;
+  border: 1px solid var(--color-pink-light);
+}
+
+.tag-purple {
+  background-color: var(--color-purple-soft);
+  color: var(--color-purple);
+  border: 1px solid var(--color-purple-light);
+}
+
+.tag-green {
+  background-color: var(--color-soft-green-light);
+  color: #496942;
+  border: 1px solid #C4D9BF;
+}
+
+/* Seções Principais */
+.section {
+  padding: 3.5rem 0;
+  position: relative;
+}
+
+.section-title-wrap {
+  text-align: center;
+  margin-bottom: 2.5rem;
+  position: relative;
+}
+
+.section-subtitle {
+  font-family: var(--font-handwriting);
+  font-size: 1.55rem;
+  color: var(--color-aura-orange);
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  display: inline-block;
+  transform: rotate(-1.5deg);
+}
+
+.section-title {
+  font-size: 2.25rem;
+  color: var(--color-brown-text);
+  letter-spacing: -0.5px;
+}
+
+.section-desc {
+  font-size: 1.05rem;
+  color: var(--color-brown-muted);
+  max-width: 600px;
+  margin: 0.5rem auto 0;
+}

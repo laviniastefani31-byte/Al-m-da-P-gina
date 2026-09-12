@@ -1,0 +1,57 @@
+:root {
+  /* Paleta Oficial da Aura e Além da Página */
+  --color-aura-orange: #F47A24;
+  --color-dark-orange: #C9571C;
+  --color-pink: #F28AA5;
+  --color-pink-light: #F8C8D5;
+  --color-pink-soft: #FDE8EE;
+  --color-purple: #8D5AA8;
+  --color-purple-light: #C8A9D8;
+  --color-purple-soft: #EFE4F5;
+  --color-cream: #FFF1D6;
+  --color-cream-light: #FDF9F0;
+  --color-paper-beige: #E8CFA9;
+  --color-paper-kraft: #DFC293;
+  --color-brown-text: #59352C;
+  --color-brown-muted: #7E574B;
+  --color-brown-light: #A47D71;
+  --color-soft-green: #7A9B72;
+  --color-soft-green-light: #E5EFE2;
+  --color-soft-blue: #6FA4C9;
+  --color-soft-yellow: #F6D365;
+
+  /* Cores de Fita Adesiva (Washi Tape) */
+  --washi-pink: rgba(242, 138, 165, 0.78);
+  --washi-purple: rgba(141, 90, 168, 0.78);
+  --washi-orange: rgba(244, 122, 36, 0.78);
+  --washi-green: rgba(122, 155, 114, 0.78);
+  --washi-yellow: rgba(246, 211, 101, 0.85);
+
+  /* Fontes do Scrapbook Literário */
+  --font-handwriting: 'Caveat', 'Patrick Hand', cursive;
+  --font-doodle: 'Patrick Hand', cursive;
+  --font-title: 'Fredoka', 'Quicksand', sans-serif;
+  --font-subtitle: 'Quicksand', sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  /* Sombras e Texturas Artesanais */
+  --shadow-paper-flat: 0 2px 4px rgba(89, 53, 44, 0.08);
+  --shadow-paper: 0 4px 12px rgba(89, 53, 44, 0.09), 0 1px 3px rgba(89, 53, 44, 0.05);
+  --shadow-paper-hover: 0 12px 24px rgba(89, 53, 44, 0.14), 0 4px 8px rgba(89, 53, 44, 0.08);
+  --shadow-washi: 0 2px 4px rgba(89, 53, 44, 0.12);
+  --shadow-sticker: 0 3px 6px rgba(89, 53, 44, 0.15);
+  --shadow-floating: 0 14px 28px rgba(89, 53, 44, 0.16);
+
+  /* Bordas Suaves e Raio */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 9999px;
+  --border-paper: 2px solid rgba(232, 207, 169, 0.6);
+  --border-dashed: 2px dashed rgba(201, 87, 28, 0.35);
+
+  /* Transições Suaves */
+  --transition-fast: 0.18s ease;
+  --transition-normal: 0.28s ease;
+  --transition-bounce: 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}

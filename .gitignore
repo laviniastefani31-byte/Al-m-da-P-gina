@@ -1,0 +1,21 @@
+# Arquivos temporários e de diagnóstico local
+*.tmp
+*.log
+*.ps1
+run_diag.ps1
+verify_home.ps1
+verify_refinements.ps1
+dom_err.txt
+dom_output.html
+home_dump.html
+analise_linhas.txt
+aniversarios_temp.xlsx
+aniversario e participantes.url
+xlsx_extracted/
+xlsx_extract/
+xlsx_inspect_all/
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+desktop.ini
