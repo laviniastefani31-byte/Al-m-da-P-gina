@@ -2,16 +2,58 @@
  * PÁGINA: PARTICIPANTES DO CLUBE
  * Além da Página — Clube de Leitura
  * 
- * Dados REAIS extraídos da planilha oficial:
- * - Ordenadas em ordem alfabética (A-Z)
- * - Ícone de foto/avatar ilustrativo (sem foto pessoal)
- * - Sem níveis, sem pontuação, sem XP
+ * Regras Oficiais:
+ * - Ordenação pelo PRIMEIRO NOME real (ignorando emojis e caracteres especiais decorativos)
+ * - Insígnias Especiais:
+ *   * Lavínia: Criador
+ *   * Carla, Heloísa, Drielly, Sabrina: Membro Honorário
+ * - Administradoras:
+ *   * Tayna, Gabriela Gundwrndl, Angélica, Moni, Thay Fuchs, Kami
  * - Filtro dinâmico por nome
+ * - Avatar placeholder estilo moldura de scrapbook (sem fotos pessoais)
  */
 
 import { participantesReais } from '../data/participantesData.js';
 
 let currentSearch = '';
+
+// Insígnias e Administradoras oficiais
+const INSIGNIAS_ESPECIAIS = {
+  "lavinia": "Criador",
+  "carla": "Membro Honorário",
+  "heloisa": "Membro Honorário",
+  "drielly": "Membro Honorário",
+  "sabrina": "Membro Honorário"
+};
+
+const ADMINISTRADORAS = [
+  "tayna", "gabriela gundwrndl", "angelica", "moni", "thay fuchs", "kami"
+];
+
+/**
+ * Extrai o primeiro nome limpo, removendo emojis, parênteses e símbolos
+ */
+function getPrimeiroNomeLimpo(nomeBruto) {
+  if (!nomeBruto) return "";
+  
+  // Caso especial: "( mas meu nome é Gisele )."
+  if (nomeBruto.includes("Gisele")) return "Gisele";
+
+  // Remove caracteres decorativos, pontuações e emojis
+  const limpo = nomeBruto
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .trim();
+  
+  const partes = limpo.split(/\s+/).filter(Boolean);
+  return partes.length > 0 ? partes[0] : nomeBruto.trim();
+}
+
+/**
+ * Normaliza string para comparação sem acento
+ */
+function normalizar(str) {
+  return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
 
 // Ícone placeholder estilo foto/perfil para o scrapbook
 const userPlaceholderIcon = `
@@ -23,38 +65,71 @@ const userPlaceholderIcon = `
 
 export const Participantes = {
   async render() {
-    // 1. Clona e ordena em ordem alfabética (A-Z)
-    let participantes = [...participantesReais].sort((a, b) => 
-      a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' })
-    );
+    // 1. Clona e ordena pelo PRIMEIRO NOME real em ordem alfabética (A-Z)
+    let participantes = [...participantesReais].sort((a, b) => {
+      const p1 = getPrimeiroNomeLimpo(a.nome);
+      const p2 = getPrimeiroNomeLimpo(b.nome);
+      return p1.localeCompare(p2, 'pt-BR', { sensitivity: 'base' });
+    });
 
     // 2. Filtro de busca por nome
     if (currentSearch.trim()) {
-      const term = currentSearch.toLowerCase().trim();
+      const term = normalizar(currentSearch);
       participantes = participantes.filter(p => 
-        p.nome.toLowerCase().includes(term)
+        normalizar(p.nome).includes(term) || normalizar(getPrimeiroNomeLimpo(p.nome)).includes(term)
       );
     }
 
     const cardsHtml = participantes.length > 0 ? participantes.map((p, index) => {
       const tapes = ['washi-pink', 'washi-orange', 'washi-purple', 'washi-yellow', 'washi-green'];
       const tapeClass = tapes[index % tapes.length];
+      
+      const primeiroNome = normalizar(getPrimeiroNomeLimpo(p.nome));
+      const nomeCompletoNorm = normalizar(p.nome);
+
+      // Verifica se é administradora
+      const isAdmin = ADMINISTRADORAS.some(adm => 
+        nomeCompletoNorm.includes(adm) || primeiroNome === adm
+      );
+
+      // Verifica insígnia especial
+      let badgeEspecial = null;
+      for (const [chave, insignia] of Object.entries(INSIGNIAS_ESPECIAIS)) {
+        if (primeiroNome === chave || nomeCompletoNorm.startsWith(chave)) {
+          badgeEspecial = insignia;
+          break;
+        }
+      }
 
       return `
-        <div class="participant-card paper-card" style="transform: rotate(${((index % 5) - 2) * 0.35}deg);">
+        <div class="participant-card paper-card" style="transform: rotate(${((index % 5) - 2) * 0.35}deg); position: relative;">
           <div class="washi-tape ${tapeClass} tape-top-center" style="width: 70px; height: 18px;"></div>
 
-          <!-- Ícone moldura de foto/avatar (sem a foto) -->
-          <div class="participant-avatar-wrap" style="display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--color-aura-orange), var(--color-pink)); width: 72px; height: 72px; border-radius: 50%; padding: 3px; margin-bottom: 0.75rem;">
+          <!-- Ícone moldura de foto/avatar ilustrativo -->
+          <div class="participant-avatar-wrap" style="display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--color-aura-orange), var(--color-pink)); width: 72px; height: 72px; border-radius: 50%; padding: 3px; margin-bottom: 0.65rem;">
             <div style="width: 100%; height: 100%; border-radius: 50%; background-color: var(--color-cream-light); display: flex; align-items: center; justify-content: center; color: var(--color-aura-orange); border: 2px solid #FFFFFF;">
               ${userPlaceholderIcon}
             </div>
           </div>
 
           <!-- Nome da Participante -->
-          <h3 class="participant-name" style="font-size: 1.12rem; color: var(--color-brown-text); margin-bottom: 0.65rem; line-height: 1.35; font-weight: 700; text-align: center;">
+          <h3 class="participant-name" style="font-size: 1.12rem; color: var(--color-brown-text); margin-bottom: 0.4rem; line-height: 1.35; font-weight: 700; text-align: center;">
             ${p.nome}
           </h3>
+
+          <!-- Tags de Reconhecimento Oficial -->
+          <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; justify-content: center; margin-bottom: 0.65rem;">
+            ${badgeEspecial ? `
+              <span class="tag ${badgeEspecial === 'Criador' ? 'tag-orange' : 'tag-purple'}" style="font-size: 0.76rem; font-weight: 700;">
+                ⭐ ${badgeEspecial}
+              </span>
+            ` : ''}
+            ${isAdmin ? `
+              <span class="tag tag-pink" style="font-size: 0.76rem; font-weight: 700;">
+                👑 Administradora
+              </span>
+            ` : ''}
+          </div>
 
           <!-- Informação real de aniversário da planilha -->
           ${p.aniversario ? `
@@ -106,7 +181,7 @@ export const Participantes = {
           <!-- CONTADOR DE PARTICIPANTES -->
           <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
             <span style="font-family: var(--font-handwriting); font-size: 1.25rem; font-weight: 700; color: var(--color-dark-orange);">
-              ✨ Exibindo ${participantes.length} participante${participantes.length !== 1 ? 's' : ''} encontrada${participantes.length !== 1 ? 's' : ''} (A-Z)
+              ✨ Exibindo ${participantes.length} participante${participantes.length !== 1 ? 's' : ''} encontrada${participantes.length !== 1 ? 's' : ''} (organizadas pelo 1º nome)
             </span>
           </div>
 

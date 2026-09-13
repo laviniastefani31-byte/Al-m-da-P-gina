@@ -195,9 +195,20 @@ export function getAniversariantesDoMesAtual() {
 }
 
 /**
+ * Retorna aniversariantes do dia de hoje
+ */
+export function getAniversariantesDeHoje() {
+  const hoje = new Date();
+  const diaHoje = hoje.getDate();
+  const mesHoje = hoje.getMonth() + 1;
+  return aniversariantesReais.filter(a => a.dia === diaHoje && a.mes === mesHoje);
+}
+
+/**
  * Nomes dos meses em português
  */
 export const NOMES_MESES = [
   '', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
   'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
 ];
+

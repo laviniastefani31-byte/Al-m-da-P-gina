@@ -2,6 +2,8 @@
 *.tmp
 *.log
 *.ps1
+~$*
+publicar_github.bat
 run_diag.ps1
 verify_home.ps1
 verify_refinements.ps1

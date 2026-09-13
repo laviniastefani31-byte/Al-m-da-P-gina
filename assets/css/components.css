@@ -201,12 +201,30 @@
   gap: 0.85rem;
 }
 
-/* Aura Mascote Display em Adesivo Circular de Scrapbook */
 .hero-mascot-wrap {
   position: relative;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
+}
+
+.speech-bubble {
+  position: relative;
+  margin-bottom: 0.85rem;
+  background: #FFFFFF;
+  border: 2px solid var(--color-aura-orange);
+  padding: 0.55rem 1.1rem;
+  border-radius: 18px;
+  font-family: var(--font-handwriting);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-brown-text);
+  box-shadow: var(--shadow-sticker);
+  z-index: 3;
+  transform: rotate(-1.5deg);
+  text-align: center;
+  max-width: 90%;
 }
 
 .aura-sticker-circle {
@@ -234,23 +252,6 @@
   border-radius: 50%;
   object-fit: contain;
   display: block;
-}
-
-.speech-bubble {
-  position: absolute;
-  top: -15px;
-  right: -10px;
-  background: #FFFFFF;
-  border: 2px solid var(--color-aura-orange);
-  padding: 0.55rem 0.9rem;
-  border-radius: 16px;
-  font-family: var(--font-handwriting);
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--color-brown-text);
-  box-shadow: var(--shadow-sticker);
-  z-index: 3;
-  transform: rotate(4deg);
 }
 
 /* ------------------------------------------------------
@@ -623,19 +624,28 @@
 }
 
 .reading-card-cover {
-  height: 210px;
-  background-color: var(--color-cream);
+  height: 280px;
+  background-color: #FCF9F5;
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 1rem 0.75rem 0.5rem;
 }
 
 .reading-card-cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(89, 53, 44, 0.15));
+  transition: transform var(--transition-bounce);
+}
+
+.reading-card:hover .reading-card-cover img {
+  transform: scale(1.03);
 }
 
 .reading-status-ribbon {

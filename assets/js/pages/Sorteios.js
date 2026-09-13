@@ -2,12 +2,18 @@
  * PÁGINA: SORTEIOS & DINÂMICAS
  * Além da Página — Clube de Leitura
  * 
- * Regra:
- * - Sem sorteios fictícios ou ganhadoras inventadas
- * - Estrutura de abas (Todos / Ativos / Encerrados) e layout preservados para uso futuro
- * - Estado vazio adequado ("Não há sorteios cadastrados no momento.")
- * - Ícones ilustrados/vetoriais no estilo Scrapbook
+ * ORDEM OBRIGATÓRIA:
+ * 1. EM ANDAMENTO
+ * 2. PRÓXIMOS
+ * 3. FINALIZADOS
+ * 
+ * Regras:
+ * - Prêmios da Comemoração de 1 Ano cadastrados individualmente com indicação de quem forneceu (NUNCA como ganhadores)
+ * - Outros sorteios e prêmios já realizados exibidos como Encerrados
+ * - Sem ganhadores ou datas inventadas
  */
+
+import { getSorteiosPorFiltro } from '../data/sorteiosData.js';
 
 let activeSorteioTab = 'todos';
 
@@ -16,24 +22,135 @@ const Icons = {
   sparkle: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: middle;"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>`
 };
 
+function renderPrizeCard(s, index) {
+  const tapes = ['washi-orange', 'washi-pink', 'washi-purple', 'washi-yellow'];
+  const tapeClass = tapes[index % tapes.length];
+
+  return `
+    <div class="giveaway-card paper-card" style="display: flex; flex-direction: column; justify-content: space-between; min-height: 180px; transform: rotate(${((index % 4) - 1.5) * 0.4}deg);">
+      <div class="washi-tape ${tapeClass} tape-top-center"></div>
+
+      <!-- Cabeçalho do Card -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+        <span class="tag tag-soft">
+          ✓ Encerrado
+        </span>
+        <span class="tag tag-purple" style="font-size: 0.75rem;">
+          ${s.evento}
+        </span>
+      </div>
+
+      <!-- Nome do Prêmio -->
+      <h3 style="font-size: 1.18rem; color: var(--color-brown-text); margin-bottom: 0.6rem; font-weight: 700; line-height: 1.35;">
+        ${s.titulo}
+      </h3>
+
+      <!-- Indicação de quem forneceu / doou -->
+      <div style="background-color: var(--color-cream-light); border-radius: var(--radius-sm); padding: 0.65rem 0.85rem; border: 1px dashed var(--color-paper-beige); margin-top: auto;">
+        <div style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--color-aura-orange); margin-bottom: 0.15rem;">
+          🎁 Fornecido / Doado por:
+        </div>
+        <div style="font-weight: 700; font-size: 0.95rem; color: var(--color-brown-text);">
+          ${s.fornecidoPor}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 export const Sorteios = {
   async render() {
-    // Lista de sorteios reais (atualmente vazia, sem dados fictícios)
-    const sorteiosReais = [];
+    let conteudoHtml = '';
 
-    const cardsHtml = sorteiosReais.length > 0 ? '' : `
-      <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1.5rem; background: #FFFFFF; border-radius: var(--radius-md); border: 1.5px dashed var(--color-paper-beige); max-width: 600px; margin: 0 auto;">
-        <div style="color: var(--color-aura-orange); margin-bottom: 0.75rem; display: flex; justify-content: center;">
-          ${Icons.gift}
+    if (activeSorteioTab === 'todos') {
+      const premios1Ano = getSorteiosPorFiltro('1ano');
+      const outrosPremios = getSorteiosPorFiltro('outros');
+
+      conteudoHtml = `
+        <!-- 1. EM ANDAMENTO -->
+        <div style="margin-bottom: 3rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+            <span class="tag tag-orange" style="font-size: 0.88rem; font-weight: 700; padding: 0.35rem 0.85rem;">
+              🎟️ Em Andamento (0)
+            </span>
+          </div>
+          <div style="text-align: center; padding: 2rem 1.5rem; background: #FFFFFF; border-radius: var(--radius-md); border: 1.5px dashed var(--color-paper-beige);">
+            <p style="color: var(--color-brown-muted); font-size: 0.95rem;">Não há sorteios em andamento no momento. Fique atenta às novidades no grupo!</p>
+          </div>
         </div>
-        <h3 style="font-size: 1.35rem; color: var(--color-brown-text); margin-bottom: 0.35rem; font-weight: 700;">
-          Não há sorteios cadastrados no momento.
-        </h3>
-        <p style="color: var(--color-brown-muted); font-size: 0.95rem; line-height: 1.5;">
-          Os sorteios e dinâmicas especiais serão anunciados aqui e no grupo oficial do clube de leitura! Fique atenta!
-        </p>
-      </div>
-    `;
+
+        <!-- 2. PRÓXIMOS -->
+        <div style="margin-bottom: 3rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+            <span class="tag tag-pink" style="font-size: 0.88rem; font-weight: 700; padding: 0.35rem 0.85rem;">
+              ✨ Próximos (0)
+            </span>
+          </div>
+          <div style="text-align: center; padding: 2rem 1.5rem; background: #FFFFFF; border-radius: var(--radius-md); border: 1.5px dashed var(--color-paper-beige);">
+            <p style="color: var(--color-brown-muted); font-size: 0.95rem;">Os próximos sorteios e dinâmicas serão anunciados em breve!</p>
+          </div>
+        </div>
+
+        <!-- 3. FINALIZADOS: COMEMORAÇÃO DE 1 ANO -->
+        <div style="margin-bottom: 3rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+            <span class="tag tag-purple" style="font-size: 0.88rem; font-weight: 700; padding: 0.35rem 0.85rem;">
+              ⭐ Finalizados — Prêmios da Comemoração de 1 Ano (${premios1Ano.length})
+            </span>
+          </div>
+          <div class="giveaways-grid scrapbook-grid">
+            ${premios1Ano.map((s, i) => renderPrizeCard(s, i)).join('')}
+          </div>
+        </div>
+
+        <!-- FINALIZADOS: OUTROS SORTEIOS REALIZADOS -->
+        <div style="margin-bottom: 3rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+            <span class="tag tag-soft" style="font-size: 0.88rem; font-weight: 700; padding: 0.35rem 0.85rem;">
+              ✓ Finalizados — Outros Sorteios do Clube (${outrosPremios.length})
+            </span>
+          </div>
+          <div class="giveaways-grid scrapbook-grid">
+            ${outrosPremios.map((s, i) => renderPrizeCard(s, i + 16)).join('')}
+          </div>
+        </div>
+      `;
+    } else if (activeSorteioTab === 'em_andamento') {
+      conteudoHtml = `
+        <div style="text-align: center; padding: 3.5rem 1.5rem; background: #FFFFFF; border-radius: var(--radius-md); border: 1.5px dashed var(--color-paper-beige); max-width: 600px; margin: 0 auto;">
+          <div style="color: var(--color-aura-orange); margin-bottom: 0.75rem; display: flex; justify-content: center;">
+            ${Icons.gift}
+          </div>
+          <h3 style="font-size: 1.35rem; color: var(--color-brown-text); margin-bottom: 0.35rem; font-weight: 700;">
+            Não há sorteios em andamento no momento.
+          </h3>
+          <p style="color: var(--color-brown-muted); font-size: 0.95rem; line-height: 1.5;">
+            Os próximos sorteios e dinâmicas serão anunciados aqui e no grupo do clube! Fique atenta!
+          </p>
+        </div>
+      `;
+    } else if (activeSorteioTab === 'proximo') {
+      conteudoHtml = `
+        <div style="text-align: center; padding: 3.5rem 1.5rem; background: #FFFFFF; border-radius: var(--radius-md); border: 1.5px dashed var(--color-paper-beige); max-width: 600px; margin: 0 auto;">
+          <div style="color: var(--color-aura-orange); margin-bottom: 0.75rem; display: flex; justify-content: center;">
+            ${Icons.gift}
+          </div>
+          <h3 style="font-size: 1.35rem; color: var(--color-brown-text); margin-bottom: 0.35rem; font-weight: 700;">
+            Nenhum próximo sorteio agendado.
+          </h3>
+          <p style="color: var(--color-brown-muted); font-size: 0.95rem; line-height: 1.5;">
+            Fique ligada nas discussões das LCs para concorrer aos mimos literários!
+          </p>
+        </div>
+      `;
+    } else {
+      const finalizados = [...getSorteiosPorFiltro('1ano'), ...getSorteiosPorFiltro('outros')];
+      conteudoHtml = `
+        <div class="giveaways-grid scrapbook-grid">
+          ${finalizados.map((s, i) => renderPrizeCard(s, i)).join('')}
+        </div>
+      `;
+    }
 
     return `
       <section class="section">
@@ -42,26 +159,29 @@ export const Sorteios = {
             <span class="section-subtitle">${Icons.sparkle} Mimos & Emoções</span>
             <h2 class="section-title">Sorteios e Dinâmicas</h2>
             <p class="section-desc">
-              Acompanhe as oportunidades e mimos especiais preparados para a nossa comunidade!
+              Confira os prêmios da comemoração de 1 ano do clube e os mimos das dinâmicas já realizadas!
             </p>
           </div>
 
-          <!-- FILTROS: TODOS / ATIVOS / ENCERRADOS (ESTRUTURA PRESERVADA) -->
+          <!-- FILTROS POR ABA (ORDEM: EM ANDAMENTO -> PRÓXIMOS -> FINALIZADOS) -->
           <div class="tab-controls">
             <button class="tab-btn ${activeSorteioTab === 'todos' ? 'active' : ''}" data-sorteio-tab="todos">
-              Todos os Sorteios
+              Todos os Prêmios
             </button>
-            <button class="tab-btn ${activeSorteioTab === 'ativo' ? 'active' : ''}" data-sorteio-tab="ativo">
-              Sorteios Ativos
+            <button class="tab-btn ${activeSorteioTab === 'em_andamento' ? 'active' : ''}" data-sorteio-tab="em_andamento">
+              Em Andamento
             </button>
-            <button class="tab-btn ${activeSorteioTab === 'encerrado' ? 'active' : ''}" data-sorteio-tab="encerrado">
-              Sorteios Encerrados
+            <button class="tab-btn ${activeSorteioTab === 'proximo' ? 'active' : ''}" data-sorteio-tab="proximo">
+              Próximos
+            </button>
+            <button class="tab-btn ${activeSorteioTab === 'finalizado' ? 'active' : ''}" data-sorteio-tab="finalizado">
+              Finalizados (22)
             </button>
           </div>
 
-          <!-- GRID DE TICKETS DE SORTEIO -->
-          <div class="giveaways-grid scrapbook-grid">
-            ${cardsHtml}
+          <!-- GRID DE TICKETS DE PRÊMIOS -->
+          <div>
+            ${conteudoHtml}
           </div>
         </div>
       </section>
