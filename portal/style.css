@@ -61,3 +61,11 @@ html,body,#app{width:100%;max-width:100%;min-width:0}body{overflow-wrap:anywhere
 @media(max-width:760px){.top .date{display:none}.day button.event{font-size:9px}.roster,.amazon-box{padding:12px}.roster .row{gap:8px}}
 
 
+
+/* Subtle stationery accents, no additional image requests. */
+.dashboard .section .heading h1,.dashboard .section .heading h2{color:#75452f}
+.dashboard .hero{position:relative;border-color:#e9b98d}
+.dashboard .hero:before{content:"";position:absolute;top:0;left:18px;width:48px;height:6px;background:#e6a16e;border-radius:0 0 4px 4px}
+.dashboard .event-link{border-left:4px solid #d88b59}
+#members-grid .card{box-shadow:none;border-top:1px solid var(--line);border-left:3px solid #e9b98d}
+@media(max-width:760px){#members-grid .card{padding:10px 12px}.dashboard .section .heading{margin-bottom:9px}.dashboard .section .stack{gap:8px}}
