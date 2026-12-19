@@ -252,7 +252,7 @@ async function submit(f){const type=f.dataset.form,v=Object.fromEntries(new Form
  if(type==='review'){if(!isAdmin())return;await db.rpc('review_payment',{target:v.member_id,pay_month:v.month+'-01',decision:'rejected',note:v.note})}
  if(dialog.open)dialog.close();notify('Salvo com sucesso.');await render()
 }
-document.addEventListener('click',ev=>{let target=ev.target.closest('[data-action]');if(target){if(target.dataset.action==='menu'||(!busy&&/^(tab|month|admin):/.test(target.dataset.action)))action(target.dataset.action).catch(err=>notify(errorMessage(err)));else guard(()=>action(target.dataset.action))}});
+document.addEventListener('click',ev=>{let target=ev.target.closest('[data-action]');if(target){if(target.dataset.action.startsWith('shelf:')){ev.preventDefault();ev.stopPropagation();action(target.dataset.action).catch(err=>notify(errorMessage(err)));return}if(target.dataset.action==='menu'||(!busy&&/^(tab|month|admin):/.test(target.dataset.action)))action(target.dataset.action).catch(err=>notify(errorMessage(err)));else guard(()=>action(target.dataset.action))}});
 document.addEventListener('submit',ev=>{if(ev.target.matches('[data-form]')){ev.preventDefault();guard(()=>submit(ev.target))}});
 document.addEventListener('input',ev=>{if(ev.target.id==='member-search'){let q=ev.target.value.toLowerCase();for(const el of document.querySelectorAll('[data-member]'))el.hidden=!el.dataset.member.includes(q)}});
 dialog.addEventListener?.('cancel',()=>{eventRequest++});
