@@ -1,4 +1,4 @@
-import {cover,prepareImage,photoInput,hydrateMedia,clearMedia} from './media.js?v=9';
+import {cover,prepareImage,photoInput,hydrateMedia,clearMedia} from './media.js?v=10';
 import {db,clearReads,preview,configured} from './data.js?v=9';
 import {attendance,esc as e,safeUrl,today,monthNow,brDate,monthLabel,eventDay,money,monthsBetween,dueDate,paymentState,csv,validateBirth,dateTimeInput,toIso} from './core.js?v=9';
 const app=document.querySelector('#app'),dialog=document.querySelector('#dialog'),toast=document.querySelector('#toast');
