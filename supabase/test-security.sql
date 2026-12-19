@@ -14,7 +14,7 @@ insert into public.birthday_payments(member_id,month,receipt_path) values
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 do $$ begin
- if public.is_admin() then raise exception 'ERRO: integrante virou admin'; end if;
+ if club_private.is_admin() then raise exception 'ERRO: integrante virou admin'; end if;
  if (select count(*) from public.birthday_payments)<>1 then raise exception 'ERRO: vazamento dos pagamentos'; end if;
  if exists(select 1 from public.birthday_payments where member_id='00000000-0000-4000-8000-000000000003') then raise exception 'ERRO: viu comprovante alheio'; end if;
  begin
@@ -34,7 +34,7 @@ do $$ begin
 end $$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 do $$ begin
- if not public.is_admin() then raise exception 'ERRO: adm não reconhecida'; end if;
+ if not club_private.is_admin() then raise exception 'ERRO: adm não reconhecida'; end if;
  if (select count(*) from public.birthday_payments)<>2 then raise exception 'ERRO: relatório admin incompleto'; end if;
  perform public.review_payment('00000000-0000-4000-8000-000000000002',date_trunc('month',current_date)::date,'confirmed','');
  if not exists(select 1 from public.birthday_payments where member_id='00000000-0000-4000-8000-000000000002' and status='confirmed') then raise exception 'ERRO: confirmação não persistiu'; end if;

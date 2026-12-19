@@ -1,13 +1,13 @@
 import {config} from './config.js';
 import {monthNow,dueDate} from './core.js';
-export const preview = !config.url && ['admin','member'].includes(new URLSearchParams(location.search).get('preview'));
+export const preview = (!config.url || typeof window==='undefined' || ['localhost','127.0.0.1'].includes(location.hostname)) && ['admin','member'].includes(new URLSearchParams(location.search).get('preview'));
 export const configured = !!(config.url && config.publishableKey);
 const tables=['profiles','wishlist','personal_books','categories','readings','completions','events','notices','badges','member_badges','memories','birthday_members','birthday_payments','birthday_gifts','club_holidays'];
 const data=Object.fromEntries(tables.map(t=>[t,[]]));
 const id='preview-person';
 let client;
 if(preview){data.profiles=[{id,name:'Lavínia • Prévia',role:new URLSearchParams(location.search).get('preview')==='admin'?'admin':'member',access:'active',bio:'',genres:'',favorites:'',joined_at:new Date().toISOString()}]}
-async function api(){if(!client){const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');client=createClient(config.url,config.publishableKey,{auth:{detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}})}return client}
+async function api(){if(!client){const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');client=createClient(config.url,config.publishableKey,{auth:{detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}})}return client}
 const unwrap = ({data,error})=>{if(error)throw new Error(error.message);return data};
 const filter=(rows,criteria={})=> rows.filter(row=>Object.entries(criteria).every(([k,v])=>row[k]===v));
 function query(q,criteria={}){for(const [k,v] of Object.entries(criteria))q=q.eq(k,v);return q}

@@ -5,19 +5,17 @@ Projeto novo, isolado em `portal/` para preservar a versão publicada. Reutiliza
 ## Rodar a prévia
 
 Na raiz do repositório, execute `python -m http.server 8099`. Abra:
-- `http://localhost:8099/portal/` (tela de preparação);
+- `http://localhost:8099/portal/` (login real);
 - `http://localhost:8099/portal/?preview=admin` (ADM);
 - `http://localhost:8099/portal/?preview=member` (integrante).
 
 Não insira dados reais na prévia. Não é um login real.
 
 ## Ativar em um projeto de testes do Supabase
-1. Crie um projeto **novo**, sem dados reais, com email/password habilitado e confirmação de e-mail. Configure SMTP e URLs de redirecionamento conforme necessário para envio/recuperação de senha.
-2. Execute `supabase/schema.sql` no SQL Editor a partir de um banco vazio. O script cria tabelas, gatilho de perfil, funções, RLS, permissões e dois buckets privados. Não execute em um projeto existente sem revisar migrações.
+1. O projeto de teste está conectado. Mantenha email/password e confirmação de e-mail habilitados. Configure e valide SMTP e URLs de redirecionamento antes de convidar integrantes.
+2. Em um banco novo, aplique nesta ordem `supabase/schema.sql`, `supabase/harden-rpc.sql` e `supabase/owner-bootstrap.sql`. Já aplicadas no projeto de teste. O script cria tabelas, gatilho de perfil, funções, RLS, permissões e dois buckets privados. Não execute em um projeto existente sem revisar migrações.
 3. Configure `portal/config.js` com a URL e a chave **publishable** do projeto, nunca a chave secreta ou service_role. O SDK v2 é carregado via CDN somente no modo real. Configure a URL do portal como redirecionamento permitido no Auth.
-4. Cadastre e confirme a conta da proprietária (Lavínia). Em Authentication > Users, confira o UUID da conta. Execute no SQL Editor, substituindo o UUID verificado: 
-   `update public.profiles set role='admin', access='active' where id='UUID_VERIFICADO';`
-   Não compartilhe a senha ou chave de serviço. A promoção inicial é feita uma única vez fora do aplicativo.
+4. A reserva de proprietária foi cadastrada diretamente no banco privado e não consta no código. O primeiro cadastro com o e-mail reservado só recebe a função ADM após confirmação de e-mail. A reserva é consumida uma única vez; nenhum segredo é armazenado no Git. O convite/cadastro real ainda precisa ser efetuado pelo fluxo oficial de autenticação.
 5. Use duas contas fictícias de integrantes e uma conta ADM para validar o isolamento. Execute também `supabase/test-security.sql` apenas no projeto de teste. O layout e fluxos dependem da validação em navegador real.
 6. Cadastre os feriados nacionais, estaduais e municipais aplicáveis no painel ADM. O 10º dia útil desconta sábados, domingos e feriados cadastrados; não presume automaticamente o município de cada integrante.
 7. Só depois da aprovação da proprietária, decida a URL final e publique as alterações. Não substitua o site atual antes disso.
@@ -34,7 +32,7 @@ Não insira dados reais na prévia. Não é um login real.
 
 ## Testes
 `node --test tests/core.test.mjs` e `node --test tests/flows.test.mjs`, depois `PREVIEW_ROLE=member node --test tests/flows.test.mjs`. Testes locais de regras e manipuladores de tela usam dados simulados, não certificam segurança do Supabase. Para teste visual: instale o Playwright Python e o Chromium, rode o servidor HTTP e `python tests/smoke.py` (opcionalmente defina `CHROMIUM_PATH`).
-O ambiente de desenvolvimento não dispunha de um binário Chromium funcional nem de servidor PostgreSQL; o teste de navegador e os testes SQL precisam ser executados antes do lançamento real.
+Os 11 testes locais passaram. Os testes SQL de isolamento e proprietária passaram no projeto real com registros fictícios revertidos. O teste em navegador real, entrega de e-mail, login e recuperação de senha ainda precisam ser validados. O relatório de segurança não apontou erros ou avisos; indicou apenas ausência intencional de políticas da tabela privada de reserva da proprietária.
 
 ## Privacidade e lançamento
 A versão antiga contém arquivos de dados históricos no repositório público, inclusive uma planilha de respostas. A nova interface não os usa, mas adicionar um portal não torna esses arquivos privados. Antes de publicar a nova versão no lugar da antiga, revisar quais arquivos e histórico do Git devem ser removidos ou mantidos em repositório privado, com consentimento da proprietária. Não armazenar comprovantes ou dados de cadastro no Git. Não mesclar/publicar enquanto as verificações de autorização não passarem.
