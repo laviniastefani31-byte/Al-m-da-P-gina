@@ -1,5 +1,5 @@
 import {config} from './config.js';
-import {monthNow,dueDate,eventDay} from './core.js?v=8';
+import {monthNow,dueDate,eventDay} from './core.js?v=9';
 export const preview = (!config.url || typeof window==='undefined' || ['localhost','127.0.0.1'].includes(location.hostname)) && ['admin','member'].includes(new URLSearchParams(location.search).get('preview'));
 export const configured = !!(config.url && config.publishableKey);
 const tables=['preferences','registrations','applications','profiles','wishlist','personal_books','categories','readings','completions','events','notices','badges','member_badges','memories','birthday_members','birthday_payments','birthday_gifts','club_holidays'];
@@ -31,7 +31,19 @@ export const db={
  async edit(table,criteria,values){if(preview){filter(data[table],criteria).forEach(r=>Object.assign(r,values));return}return unwrap(await query((await api()).from(table).update(values),criteria))},
  async remove(table,criteria){if(preview){data[table]=data[table].filter(r=>!filter([r],criteria).length);return}return unwrap(await query((await api()).from(table).delete(),criteria))},
  async upsert(table,values,keys){if(preview){const row=filter(data[table],Object.fromEntries(keys.split(',').map(k=>[k,values[k]])))[0];if(row)Object.assign(row,values);else data[table].push(values);return}return unwrap(await (await api()).from(table).upsert(values,{onConflict:keys}))},
- async rpc(name,args={}){if(!preview)return unwrap(await (await api()).rpc(name,args));if(name==='portal_home')return {
+ async rpc(name,args={}){if(!preview)return unwrap(await (await api()).rpc(name,args));if(name==='portal_start')return {profile:structuredClone(data.profiles[0]),preferences:structuredClone(data.preferences.find(p=>p.member_id===id)),home:await this.rpc('portal_home')};
+ if(name==='portal_profile'){
+  const uid=args.person_key,own=r=>r.member_id===uid;
+  return {profile:data.profiles.find(p=>p.id===uid),wishes:data.wishlist.filter(own),shelf:data.personal_books.filter(own),
+   badges:data.badges.filter(a=>data.member_badges.some(b=>own(b)&&b.badge_id===a.id)),
+   books:data.readings.filter(r=>data.completions.some(c=>own(c)&&c.reading_id===r.id))};
+ }
+ if(name==='portal_event'){
+  const rows=data.registrations.filter(r=>r.event_id===args.event_key);
+  return {event:data.events.find(x=>x.id===args.event_key),mine:rows.some(r=>r.member_id===id),
+   names:data.profiles[0].role==='admin'?rows.map(r=>data.profiles.find(p=>p.id===r.member_id)?.name||'Integrante'):null};
+ }
+ if(name==='portal_home')return {
  readings:data.readings.length,completed:data.completions.filter(x=>x.member_id===id).length,
  badges:data.member_badges.filter(x=>x.member_id===id).length,notices:[...data.notices],
  events:data.events.filter(x=>eventDay(x.starts_at).startsWith(monthNow())&&Date.parse(x.ends_at||x.starts_at)>=Date.now()).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at)),
@@ -44,3 +56,42 @@ export const db={
  },
  async download(bucket,path){if(preview)throw new Error('Comprovantes não são armazenados na prévia.');return unwrap(await (await api()).storage.from(bucket).download(path))}
 };
+// Scope reads to one login and never persist member data on disk.
+export function readCache(ttl=30000,now=Date.now){
+ const entries=new Map();
+ function clear(){entries.clear()}
+ async function read(key,load){
+  const existing=entries.get(key);
+  if(existing && existing.until>now())return structuredClone(await existing.promise);
+  for(const [k,item] of entries)if(item.until<=now())entries.delete(k);
+  if(entries.size>=40)entries.delete(entries.keys().next().value);
+  const item={until:now()+ttl,promise:Promise.resolve().then(load)};
+  entries.set(key,item);
+  try{return structuredClone(await item.promise)}
+  catch(error){if(entries.get(key)===item)entries.delete(key);throw error}
+ }
+ function seed(key,data){entries.set(key,{promise:Promise.resolve(data),until:now()+ttl})}
+ return {clear,read,seed};
+}
+const recent=readCache();
+export const clearReads=recent.clear;
+db.seedHome=data=>recent.seed(JSON.stringify(['portal_home',{}]),data);
+const publicLists=new Set(['readings','events','badges','member_badges','categories']);
+const baseList=db.list.bind(db),baseRPC=db.rpc.bind(db);
+db.list=(table,criteria={},fields='*')=>{
+ const load=()=>baseList(table,criteria,fields);
+ const shared=publicLists.has(table)||(table==='profiles'&&fields!=='*'&&!Object.keys(criteria).length);
+ return shared&&!Object.keys(criteria).length?recent.read(JSON.stringify([table,fields]),load):load();
+};
+db.rpc=(name,args={})=>{
+ const load=()=>baseRPC(name,args);
+ if(['portal_home','club_activity','portal_profile'].includes(name))
+  return recent.read(JSON.stringify([name,args]),load);
+ if(['portal_start','portal_event','shipments','birthday_calendar','birthday_due'].includes(name))return load();
+ return load().finally(clearReads);
+};
+for(const op of ['edit','upsert','add','remove','logout','login','password','signup']){
+ const run=db[op].bind(db);
+ db[op]=(...args)=>run(...args).finally(clearReads);
+}
+

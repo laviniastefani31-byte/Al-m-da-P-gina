@@ -1,5 +1,5 @@
-import {db,preview} from './data.js?v=8';
-import {esc,safeUrl} from './core.js?v=8';
+import {db,preview} from './data.js?v=9';
+import {esc,safeUrl} from './core.js?v=9';
 
 const cache=new Map();
 let generation=0;

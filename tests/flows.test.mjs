@@ -8,7 +8,7 @@ for(const key of ['#app','#dialog','#toast','#content'])nodes.set(key,{innerHTML
 globalThis.document={querySelector:k=>nodes.get(k),querySelectorAll:()=>[],addEventListener(){}};
 globalThis.FormData=class{constructor(f){this.f=f}*[Symbol.iterator](){yield* Object.entries(this.f.values)}};
 const {start,action,submit}=await import('../portal/app.js');
-const {db}=await import('../portal/data.js?v=8');
+const {db}=await import('../portal/data.js?v=9');
 const f=(type,values)=>({dataset:{form:type},values});
 const content=()=>nodes.get('#content').innerHTML;
 await start();
@@ -33,7 +33,7 @@ test('início em uma chamada, sem recarregar histórico em outras abas',async()=
  }finally{db.list=list;db.rpc=rpc}
 });
 test('foto atual opcional e carregamento em lote',async()=>{
- const {photoInput,hydrateMedia,clearMedia}=await import('../portal/media.js?v=8');
+ const {photoInput,hydrateMedia,clearMedia}=await import('../portal/media.js?v=9');
  const html=photoInput({avatar_path:'a/1.jpg'},true);
  assert.match(html,/Foto atual/);assert.doesNotMatch(html,/required/);assert.match(photoInput({},true),/required/);
  const q=document.querySelectorAll,sign=db.signBatch;let calls=0;
@@ -57,3 +57,59 @@ if(role==='admin')test('galeria de capas, edição e controles de evento',async(
  await action('rsvp:'+ev.id+':join');await action('eventview:'+ev.id);
  assert.match(nodes.get('#dialog').innerHTML,/Cancelar inscrição/);assert.match(nodes.get('#dialog').innerHTML,/Inscritas \(1\)/);
 });
+test('Amazon separada da lista local, validação e remoção',async()=>{
+ await action('tab:profile');
+ assert.match(content(),/Minha wishlist/);assert.match(content(),/Adicionar link/);
+ await action('amazon');assert.match(nodes.get('#dialog').innerHTML,/name="amazon_url"/);
+ await assert.rejects(submit(f('amazon',{amazon_url:'https://amazon.com.br.example.org/ls/a'})),/válido/);
+ await submit(f('amazon',{amazon_url:'www.amazon.com.br/hz/wishlist/ls/TEST'}));
+ assert.match(content(),/Abrir na Amazon/);assert.match(content(),/Livro teste/);
+ await action('member:preview-person');
+ assert.match(nodes.get('#dialog').innerHTML,/https:\/\/www.amazon.com.br\/hz\/wishlist\/ls\/TEST/);
+ assert.doesNotMatch(nodes.get('#dialog').innerHTML,/Editar link/);
+ await submit(f('amazon',{amazon_url:''}));assert.doesNotMatch(content(),/Abrir na Amazon/);
+});
+test('inscritas por evento, incluindo a própria ADM, sem expor nomes na visão de integrante',async()=>{
+ const id='check-event',dlg=nodes.get('#dialog');
+ await db.add('events',{id,title:'Amigo secreto',starts_at:'2032-12-18T20:00:00Z'});
+ await db.add('profiles',{id:'second',name:'Bia <Teste>',role:'member',access:'active'});
+ await db.add('registrations',{event_id:id,member_id:'second'});
+ if(role==='admin'){
+  await action('tab:admin');await action('admin:events');assert.match(content(),/data-action="eventview:check-event">Amigo secreto/);
+ }
+ await action('eventview:'+id);await action('rsvp:'+id+':join');
+ assert.match(dlg.innerHTML,/Você está inscrita/);
+ if(role==='admin'){
+  assert.match(dlg.innerHTML,/Inscritas \(2\)/);assert.match(dlg.innerHTML,/Bia &lt;Teste&gt;/);
+  assert.match(dlg.innerHTML,/Atualizar lista/);
+ }else assert.doesNotMatch(dlg.innerHTML,/Inscritas|Bia/);
+ await action('rsvp:'+id+':leave');
+ assert.doesNotMatch(dlg.innerHTML,/Você está inscrita/);
+ if(role==='admin')assert.match(dlg.innerHTML,/Inscritas \(1\)/);
+ await db.remove('registrations',{event_id:id,member_id:'second'});
+ await action('eventview:'+id);
+ if(role==='admin')assert.match(dlg.innerHTML,/Nenhuma inscrição/);
+});
+test('cache agrupa leituras e respeita expiração, isolamento e erros',async()=>{
+ const {readCache}=await import('../portal/data.js?v=9');
+ let clock=0,n=0;
+ const cache=readCache(30,()=>clock);
+ const run=()=>cache.read('same',async()=>[{n:++n}]);
+ const [a,b]=await Promise.all([run(),run()]);
+ a[0].n=777;assert.equal(b[0].n,1);assert.equal((await run())[0].n,1);
+ clock=31;assert.equal((await run())[0].n,2);
+ cache.clear();assert.equal((await run())[0].n,3);
+ await assert.rejects(cache.read('broken',async()=>{throw Error('offline')}));
+ assert.equal(await cache.read('broken',async()=>123),123);
+});
+if(role==='admin')test('LC concluída soma as páginas da edição cadastrada',async()=>{
+ const [book]=await db.list('readings');
+ await action('edit:readings:'+book.id);
+ assert.match(nodes.get('#dialog').innerHTML,/name="pages"/);
+ const record={...book,table:'readings',pages:'213'};
+ await submit(f('record',record));await action('tab:profile');
+ assert.match(content(),/213 páginas/);
+ await assert.rejects(submit(f('record',{...record,pages:'-1'})),/páginas válido/);
+});
+
+
