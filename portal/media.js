@@ -23,7 +23,7 @@ export function photoInput(profile,required=false){
 export async function hydrateMedia(){
  const current=generation;
  async function hydrate(attr,bucket){
-  const elements=[...document.querySelectorAll('[data-'+attr+']')];
+  const elements=[...document.querySelectorAll('[data-'+attr+']')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>=-400&&r.top<=window.innerHeight+400});
   const paths=[...new Set(elements.map(el=>el.dataset[attr]).filter(Boolean))];
   const missing=paths.filter(path=>!(cache.get(bucket+path)?.until>Date.now()));
   for(let i=0;i<missing.length;i+=80){
@@ -48,6 +48,13 @@ export async function hydrateMedia(){
   }
  }
  await Promise.all([hydrate('avatar','club-avatars'),hydrate('cover','club-covers')]);
+}
+let scheduled=false;
+if(typeof window!=='undefined'){
+ const refresh=()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;hydrateMedia().catch(()=>{})})};
+ window.addEventListener('scroll',refresh,{passive:true,capture:true});
+ window.addEventListener('resize',refresh,{passive:true});
+ document.addEventListener('toggle',refresh,true);
 }
 export async function prepareImage(file,avatar=false){
  if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Escolha uma foto JPG, PNG ou WebP.');
