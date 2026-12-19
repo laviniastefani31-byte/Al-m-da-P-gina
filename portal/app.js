@@ -54,7 +54,7 @@ async function openEvent(id){
   '<div class="event-detail">'+eventArt(x)+'</div><p class="pre-line">'+e(eventText(x))+'</p>');
 }
 
-const extraFields=p=>input('club_since','Entrada no clube','month',p.club_since?.slice(0,7)||'',true,'max="'+monthNow()+'"')+amazonInput(p)+(p.id===user.id?input('phone','Celular com DDD (privado)','tel',pref?.phone||'',true)+(!pref?select('choice','Participar da vaquinha?', [['','Selecione'],['no','Não'],...(openFund()?[['yes','Sim, R$ 10 por mês']]:[])]):''):'');
+const extraFields=p=>input('club_since','Entrada no clube','month',p.club_since?.slice(0,7)||'',true,'max="'+monthNow()+'"')+amazonInput(p)+(p.id===user.id?input('phone','Celular com DDD (privado)','tel',pref?.phone||'',true)+(!pref?.choice?select('choice','Participar da vaquinha?', [['','Selecione'],['no','Não'],...(openFund()?[['yes','Sim, R$ 10 por mês']]:[])]):''):'');
 let user,me,tab='home',month=monthNow(),adminTab='members',mode='login',recovery=['recovery','invite'].includes(new URLSearchParams(location.hash.slice(1)).get('type')),busy=false,renderVersion=0;
 const logo='./aura_selo_oficial.webp',aura='./aura_mascote.webp';
 const brand=()=>'<div class="brand"><img src="'+logo+'" alt="Aura"><div><strong>Além da Página</strong><small>Clube de leitura</small></div></div>';
@@ -72,9 +72,9 @@ const isAdmin=()=>me?.role==='admin'&&me?.access==='active';
 const notify=s=>{if(dialog.open)dialog.append?.(toast);else document.body?.append(toast);toast.textContent=s;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),4000)};
 const errorMessage=err=>({ 'Invalid login credentials':'E-mail ou senha incorretos.','Email not confirmed':'Confirme seu e-mail antes de entrar.','User already registered':'Já existe um cadastro com esse e-mail.'}[err.message]||err.message||'Não foi possível concluir.');
 const guard=async fn=>{if(busy){notify('Ainda carregando…');return}busy=true;const buttons=[...document.querySelectorAll('button[type=submit]')];buttons.forEach(b=>b.disabled=true);try{await fn()}catch(err){notify(errorMessage(err))}finally{busy=false;buttons.forEach(b=>b.disabled=false)}};
-const input=(name,label,type='text',val='',required=false,extra='')=>'<label>'+e(label)+'<input name="'+e(name)+'" type="'+type+'" value="'+e(val)+'" '+(required?'required ':'')+extra+'></label>';
+const input=(name,label,type='text',val='',required=false,extra='')=>'<label>'+e(label)+(required?' *':'')+'<input name="'+e(name)+'" type="'+type+'" value="'+e(val)+'" '+(required?'required ':'')+extra+'></label>';
 const textarea=(name,label,val='',required=false)=>'<label>'+e(label)+'<textarea name="'+name+'" '+(required?'required':'')+'>'+e(val)+'</textarea></label>';
-const select=(name,label,arr,val='')=>'<label>'+e(label)+'<select name="'+e(name)+'" required>'+arr.map(([v,l])=>'<option value="'+e(v)+'" '+(String(v)===String(val)?'selected':'')+'>'+e(l)+'</option>').join('')+'</select></label>';
+const select=(name,label,arr,val='')=>'<label>'+e(label)+' *<select name="'+e(name)+'" required>'+arr.map(([v,l])=>'<option value="'+e(v)+'" '+(String(v)===String(val)?'selected':'')+'>'+e(l)+'</option>').join('')+'</select></label>';
 const form=(type,body,label='Salvar')=>'<form class="form" data-form="'+type+'">'+body+'<button class="btn" type="submit">'+e(label)+'</button></form>';
 const hidden=(name,val)=>'<input type="hidden" name="'+name+'" value="'+e(val)+'">';
 const showDialog=(title,html)=>{dialog.innerHTML='<div class="dialog-head"><h2>'+e(title)+'</h2>'+btn('✕','close','outline small')+'</div>'+html;if(!dialog.open)dialog.showModal();hydrateMedia()};
@@ -104,8 +104,8 @@ async function start(){clearReads();if(!configured&&!preview){auth();return}try{
  }
  }catch(err){app.innerHTML='<div class="auth-form" style="padding:30px">'+brand()+'<p>Não foi possível abrir o portal: '+e(errorMessage(err))+'</p>'+btn('Tentar novamente','refresh')+'</div>'}}
 async function render(){const version=++renderVersion;
- if(!preview&&(!pref||!me.avatar_path||!me.club_since||!me.birthday_day)){
- app.innerHTML='<main class="main">'+heading('Complete seu perfil','Confira os dados abaixo. Só você e a administração veem seu celular.')+form('profile',hidden('target',user.id)+input('name','Nome','text',me.name,true)+photoInput(me,true)+input('birthday_day','Dia','number',me.birthday_day,true)+input('birthday_month','Mês','number',me.birthday_month,true)+extraFields(me)+textarea('bio','Sobre mim (opcional)',me.bio)+hidden('genres',me.genres||''))+btn('Sair','logout')+'</main>';hydrateMedia();return}
+ if(!preview&&(!pref||!me.avatar_path||!me.club_since||!me.birthday_day||!me.birthday_month||!String(me.genres||'').trim()||!pref?.phone||!pref?.choice)){
+ app.innerHTML='<main class="main">'+heading('Complete seu perfil','Preencha os campos marcados com *. Só você e a administração veem seu celular.')+card('<h3>O que preciso preencher?</h3><p>Foto de perfil, nome completo, celular com DDD, dia e mês do aniversário, mês e ano de entrada no clube, gêneros favoritos e escolha sobre a vaquinha. Sobre mim e wishlist da Amazon são opcionais. Se já tiver foto, não precisa enviar outra.</p>')+form('profile',hidden('target',user.id)+input('name','Nome completo','text',me.name,true)+photoInput(me,true)+input('birthday_day','Dia do aniversário','number',me.birthday_day,true,'min="1" max="31"')+input('birthday_month','Mês do aniversário','number',me.birthday_month,true,'min="1" max="12"')+extraFields(me)+textarea('bio','Sobre mim (opcional)',me.bio)+input('genres','Gêneros favoritos','text',me.genres||'',true))+btn('Sair','logout')+'</main>';hydrateMedia();return}
  
  let links=[...sections,...(isAdmin()?[['admin','⚙','Administração']]:[])];if(!links.some(x=>x[0]===tab))tab='home';
  const shell=document.querySelector('.layout');
