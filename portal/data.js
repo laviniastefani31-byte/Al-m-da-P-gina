@@ -1,13 +1,20 @@
 import {config} from './config.js';
-import {monthNow,dueDate} from './core.js';
+import {monthNow,dueDate,eventDay} from './core.js?v=8';
 export const preview = (!config.url || typeof window==='undefined' || ['localhost','127.0.0.1'].includes(location.hostname)) && ['admin','member'].includes(new URLSearchParams(location.search).get('preview'));
 export const configured = !!(config.url && config.publishableKey);
-const tables=['preferences','registrations','reactions','applications','profiles','wishlist','personal_books','categories','readings','completions','events','notices','badges','member_badges','memories','birthday_members','birthday_payments','birthday_gifts','club_holidays'];
+const tables=['preferences','registrations','applications','profiles','wishlist','personal_books','categories','readings','completions','events','notices','badges','member_badges','memories','birthday_members','birthday_payments','birthday_gifts','club_holidays'];
 const data=Object.fromEntries(tables.map(t=>[t,[]]));
 const id='preview-person';
-let client;
+let client,initializing;
+const localFiles=new Map();
 if(preview){data.profiles=[{id,name:'Lavínia • Prévia',role:new URLSearchParams(location.search).get('preview')==='admin'?'admin':'member',access:'active',bio:'',genres:'',favorites:'',joined_at:new Date().toISOString()}]}
-async function api(){if(!client){const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');client=createClient(config.url,config.publishableKey,{auth:{detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}})}return client}
+async function api(){
+ if(client)return client;
+ if(!initializing)initializing=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm')
+   .then(({createClient})=>client=createClient(config.url,config.publishableKey,{auth:{detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}}))
+   .finally(()=>{initializing=null});
+ return initializing;
+}
 const unwrap = ({data,error})=>{if(error)throw new Error(error.message);return data};
 const filter=(rows,criteria={})=> rows.filter(row=>Object.entries(criteria).every(([k,v])=>row[k]===v));
 function query(q,criteria={}){for(const [k,v] of Object.entries(criteria))q=q.eq(k,v);return q}
@@ -19,13 +26,21 @@ export const db={
  async reset(email){return unwrap(await (await api()).auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}))},
  async password(password){return unwrap(await (await api()).auth.updateUser({password}))},
  async logout(){if(preview){location.href=location.pathname;return}return unwrap(await (await api()).auth.signOut())},
- async list(table,criteria={}){if(preview)return structuredClone(filter(data[table],criteria));return unwrap(await query((await api()).from(table).select('*'),criteria))},
+ async list(table,criteria={},fields="*"){if(preview)return structuredClone(filter(data[table],criteria));return unwrap(await query((await api()).from(table).select(fields),criteria))},
  async add(table,values){if(preview){let row={id:crypto.randomUUID(),...values};data[table].push(row);return row}return unwrap(await (await api()).from(table).insert(values))},
  async edit(table,criteria,values){if(preview){filter(data[table],criteria).forEach(r=>Object.assign(r,values));return}return unwrap(await query((await api()).from(table).update(values),criteria))},
  async remove(table,criteria){if(preview){data[table]=data[table].filter(r=>!filter([r],criteria).length);return}return unwrap(await query((await api()).from(table).delete(),criteria))},
  async upsert(table,values,keys){if(preview){const row=filter(data[table],Object.fromEntries(keys.split(',').map(k=>[k,values[k]])))[0];if(row)Object.assign(row,values);else data[table].push(values);return}return unwrap(await (await api()).from(table).upsert(values,{onConflict:keys}))},
- async rpc(name,args={}){if(!preview)return unwrap(await (await api()).rpc(name,args));if(name==='club_activity')return data.completions.map(x=>({...x,reader:x.member_id}));if(name==='shipments')return [];if(name==='join_birthdays'){if(!data.birthday_members.length)data.birthday_members.push({member_id:id,joined_month:'2027-01-01',active:true});return}if(name==='birthday_calendar')return data.birthday_members.map(b=>data.profiles.find(p=>p.id===b.member_id)).filter(p=>p?.birthday_day).map(p=>({...p,member_id:p.id}));if(name==='birthday_due')return dueDate(args.month_start.slice(0,7),data.club_holidays.map(x=>x.day));if(name==='submit_payment')return this.upsert('birthday_payments',{member_id:id,month:args.pay_month,amount:10,status:'submitted',receipt_path:args.proof},'member_id,month');if(name==='set_member_access')return this.edit('profiles',{id:args.target},{access:args.new_access});if(name==='review_payment')return this.edit('birthday_payments',{member_id:args.target,month:args.pay_month},{status:args.decision,admin_note:args.note});if(name==='set_birthday_access')return this.edit('birthday_members',{member_id:args.target},{active:args.enabled,ended_month:args.enabled?null:monthNow()+'-01'});},
- async upload(bucket,uid,file){if(preview)return uid+'/'+crypto.randomUUID();const suffix=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','application/pdf':'pdf'})[file.type];if(!suffix)throw new Error('Formato inválido.');const path=uid+'/'+crypto.randomUUID()+'.'+suffix;unwrap(await (await api()).storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false}));return path},
- async signed(bucket,path){if(preview)return '';return unwrap(await (await api()).storage.from(bucket).createSignedUrl(path,60)).signedUrl},
+ async rpc(name,args={}){if(!preview)return unwrap(await (await api()).rpc(name,args));if(name==='portal_home')return {
+ readings:data.readings.length,completed:data.completions.filter(x=>x.member_id===id).length,
+ badges:data.member_badges.filter(x=>x.member_id===id).length,notices:[...data.notices],
+ events:data.events.filter(x=>eventDay(x.starts_at).startsWith(monthNow())&&Date.parse(x.ends_at||x.starts_at)>=Date.now()).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at)),
+ people:data.profiles.filter(x=>x.access==='active')
+ };if(name==='club_activity')return data.completions.map(x=>({...x,reader:x.member_id}));if(name==='shipments')return [];if(name==='join_birthdays'){if(!data.birthday_members.length)data.birthday_members.push({member_id:id,joined_month:'2027-01-01',active:true});return}if(name==='birthday_calendar')return data.birthday_members.map(b=>data.profiles.find(p=>p.id===b.member_id)).filter(p=>p?.birthday_day).map(p=>({...p,member_id:p.id}));if(name==='birthday_due')return dueDate(args.month_start.slice(0,7),data.club_holidays.map(x=>x.day));if(name==='submit_payment')return this.upsert('birthday_payments',{member_id:id,month:args.pay_month,amount:10,status:'submitted',receipt_path:args.proof},'member_id,month');if(name==='set_member_access')return this.edit('profiles',{id:args.target},{access:args.new_access});if(name==='review_payment')return this.edit('birthday_payments',{member_id:args.target,month:args.pay_month},{status:args.decision,admin_note:args.note});if(name==='set_birthday_access')return this.edit('birthday_members',{member_id:args.target},{active:args.enabled,ended_month:args.enabled?null:monthNow()+'-01'});},
+ async upload(bucket,uid,file){if(preview){const path=uid+'/'+crypto.randomUUID();if(file instanceof Blob)localFiles.set(path,URL.createObjectURL(file));return path}const suffix=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','application/pdf':'pdf'})[file.type];if(!suffix)throw new Error('Formato inválido.');const path=uid+'/'+crypto.randomUUID()+'.'+suffix;unwrap(await (await api()).storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false}));return path},
+ async signBatch(bucket,paths){
+   if(preview)return paths.map(path=>({path,signedUrl:localFiles.get(path)}));
+   return unwrap(await (await api()).storage.from(bucket).createSignedUrls(paths,600));
+ },
  async download(bucket,path){if(preview)throw new Error('Comprovantes não são armazenados na prévia.');return unwrap(await (await api()).storage.from(bucket).download(path))}
 };
