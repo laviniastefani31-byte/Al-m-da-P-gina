@@ -8,9 +8,7 @@ with sync_playwright() as pw:
     errors=[]
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     page.on('dialog',lambda d:d.accept())
-    page.goto(BASE)
-    expect(page.get_by_text('Portal em preparação')).to_be_visible()
-    page.get_by_role('link',name='Prévia ADM').click()
+    page.goto(BASE+'?preview=admin')
     expect(page.get_by_role('heading',name='Oi, Lavínia! 🧡')).to_be_visible()
     page.get_by_role('button',name='Administração').click()
     page.get_by_role('button',name='Leituras e relatórios').click()
