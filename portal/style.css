@@ -45,6 +45,7 @@ html,body,#app{width:100%;max-width:100%;min-width:0}body{overflow-wrap:anywhere
 .form summary{cursor:pointer;color:#a24416}
 .form input[type=file]{width:100%;padding:10px 6px}
 @media(max-width:760px){.dashboard .hero{padding:13px 14px}.dashboard .hero h1{font-size:24px}.dashboard .hero img{width:80px}.dashboard .hero p{margin-top:4px}.dashboard .section{margin-top:16px}.top{margin-bottom:8px}.mobile-menu{background:#ffdcb7;color:#733512}}
+.member-group-title{margin:18px 0 2px;color:var(--ink);font-size:20px}
 .reload,.event-title,.event-open,.day button.event{color:#853913;border:0;cursor:pointer;font:inherit}
 .reload{background:#ffe8d1;border-radius:18px;padding:8px 12px;font-weight:600;font-size:13px;white-space:nowrap}
 .event-title,.event-open{display:block;width:100%;text-align:left;padding:0;background:transparent}
@@ -61,11 +62,3 @@ html,body,#app{width:100%;max-width:100%;min-width:0}body{overflow-wrap:anywhere
 @media(max-width:760px){.top .date{display:none}.day button.event{font-size:9px}.roster,.amazon-box{padding:12px}.roster .row{gap:8px}}
 
 
-
-/* Subtle stationery accents, no additional image requests. */
-.dashboard .section .heading h1,.dashboard .section .heading h2{color:#75452f}
-.dashboard .hero{position:relative;border-color:#e9b98d}
-.dashboard .hero:before{content:"";position:absolute;top:0;left:18px;width:48px;height:6px;background:#e6a16e;border-radius:0 0 4px 4px}
-.dashboard .event-link{border-left:4px solid #d88b59}
-#members-grid .card{box-shadow:none;border-top:1px solid var(--line);border-left:3px solid #e9b98d}
-@media(max-width:760px){#members-grid .card{padding:10px 12px}.dashboard .section .heading{margin-bottom:9px}.dashboard .section .stack{gap:8px}}
