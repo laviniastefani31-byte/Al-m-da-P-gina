@@ -77,7 +77,7 @@ const textarea=(name,label,val='',required=false)=>'<label>'+e(label)+'<textarea
 const select=(name,label,arr,val='')=>'<label>'+e(label)+'<select name="'+e(name)+'" required>'+arr.map(([v,l])=>'<option value="'+e(v)+'" '+(String(v)===String(val)?'selected':'')+'>'+e(l)+'</option>').join('')+'</select></label>';
 const form=(type,body,label='Salvar')=>'<form class="form" data-form="'+type+'">'+body+'<button class="btn" type="submit">'+e(label)+'</button></form>';
 const hidden=(name,val)=>'<input type="hidden" name="'+name+'" value="'+e(val)+'">';
-const showDialog=(title,html)=>{dialog.innerHTML='<div class="dialog-head"><h2>'+e(title)+'</h2>'+btn('✕','close','outline small')+'</div>'+html;if(!dialog.open)dialog.showModal();hydrateMedia()};
+const showDialog=(title,html)=>{dialog.innerHTML='<div class="dialog-head">'+(title?'<h2>'+e(title)+'</h2>':'')+btn('✕','close','outline small')+'</div>'+html;if(!dialog.open)dialog.showModal();hydrateMedia()};
 const bookCover=url=>'<div class="book-cover">'+(cover(url)||'📖')+'</div>';
 const avatar=p=>'<span class="avatar" '+(p.avatar_path?'data-avatar="'+e(p.avatar_path)+'"':'')+'>'+e(p.name?.[0]||'🦊')+'</span>';
 
@@ -234,7 +234,7 @@ async function action(s){const [a,b,c,d]=s.split(':');
  if(a==='pay'){showDialog('Enviar comprovante',form('pay',hidden('month',b)+input('proof','Comprovante (imagem ou PDF, até 10 MB)','file','',true,'accept="image/jpeg,image/png,image/webp,application/pdf"'),'Enviar para ADM'));return}
  if(a==='receipt'){const p=(await db.list('birthday_payments',{member_id:b,month:c+'-01'}))[0];if(!p)throw new Error('Comprovante indisponível.');const blob=await db.download('club-receipts',p.receipt_path);const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='comprovante-'+c+'.'+p.receipt_path.split('.').pop();link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);return}
  if(a==='paymentview'){paymentView=b;await render();return}
- if(a==='secret'){const result=(await db.rpc('claim_secret_treat',{p_hunt_id:b}))?.[0];if(result?.status==='claimed'){await render();showDialog('Você encontrou um mimo secreto! 🎁','<div class="secret-reward-message">'+e(result.message||'Parabéns, você encontrou o mimo!')+'</div>');return}if(result?.status==='already_claimed'){notify('Você já encontrou este mimo! 🎁');return}if(result?.status==='taken'){notify('Poxa, alguém encontrou primeiro 😭');return}notify('Esse mimo não está mais disponível.');return}
+ if(a==='secret'){const result=(await db.rpc('claim_secret_treat',{p_hunt_id:b}))?.[0];if(result?.status==='claimed'){await render();showDialog('','<div class="secret-reward-message">'+e(result.message||'Parabéns, você encontrou o mimo!')+'</div>');return}if(result?.status==='already_claimed'){notify('Você já encontrou este mimo! 🎁');return}if(result?.status==='taken'){notify('Poxa, alguém encontrou primeiro 😭');return}notify('Esse mimo não está mais disponível.');return}
  if(!isAdmin())return;
  if(a==='access'){if(confirm('Confirma a alteração de acesso?')){await db.rpc('set_member_access',{target:b,new_access:c});await render()}return}
  if(a==='birthday-access'){if(confirm('Alterar participação no grupo de aniversário?')){await db.rpc('set_birthday_access',{target:b,enabled:c==='true'});await render()}return}
