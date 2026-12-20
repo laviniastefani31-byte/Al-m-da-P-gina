@@ -7,7 +7,7 @@ const data=Object.fromEntries(tables.map(t=>[t,[]]));
 const id='preview-person';
 let client,initializing;
 const localFiles=new Map();
-if(preview){data.portal_secret_hunts=[{id:'preview-hunt',title:'Docinho secreto — teste',emoji:'🍬',active:true,winner_id:null}];data.profiles=[{id,name:'Lavínia • Prévia',role:new URLSearchParams(location.search).get('preview')==='admin'?'admin':'member',access:'active',bio:'',genres:'',favorites:'',joined_at:new Date().toISOString()}]}
+if(preview){data.portal_secret_hunts=[{id:'preview-hunt',title:'O Pequeno Príncipe',emoji:'📖',message:'A Lavi ama O Pequeno Príncipe e deixou este livrinho aqui especialmente para você! Parabéns, você encontrou o mimo secreto e ganhou o livro! 🦊📚✨',placement:'profile',target_member_id:id,active:true,winner_id:null}];data.profiles=[{id,name:'Lavínia • Prévia',role:new URLSearchParams(location.search).get('preview')==='admin'?'admin':'member',access:'active',bio:'',genres:'',favorites:'',joined_at:new Date().toISOString()}]}
 async function api(){
  if(client)return client;
  if(!initializing)initializing=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm')
@@ -43,8 +43,9 @@ export const db={
   return {event:data.events.find(x=>x.id===args.event_key),mine:rows.some(r=>r.member_id===id),
    names:data.profiles[0].role==='admin'?rows.map(r=>data.profiles.find(p=>p.id===r.member_id)?.name||'Integrante'):null};
  }
- if(name==='portal_secret_treat'){const h=data.portal_secret_hunts.find(x=>x.active&&(!x.winner_id||x.winner_id===id));return h?[{id:h.id,title:h.title,emoji:h.emoji,claimed:!!h.winner_id,winner_name:data.profiles.find(p=>p.id===h.winner_id)?.name||null}]:[]}
- if(name==='claim_secret_treat'){const h=data.portal_secret_hunts.find(x=>x.id===args.p_hunt_id);if(!h||!h.active)return [{status:'unavailable',winner_name:null}];if(!h.winner_id){h.winner_id=id;return [{status:'claimed',winner_name:data.profiles[0]?.name||null}]}return [{status:h.winner_id===id?'already_claimed':'taken',winner_name:data.profiles.find(p=>p.id===h.winner_id)?.name||null}]}
+ if(name==='portal_secret_treat'){const h=data.portal_secret_hunts.find(x=>x.active&&x.placement===(args.p_placement||'home')&&(args.p_target_member_id==null||x.target_member_id===args.p_target_member_id));return h?[{id:h.id,title:h.title,emoji:h.emoji,message:h.message,claimed:!!h.winner_id}]:[]}
+ if(name==='claim_secret_treat'){const h=data.portal_secret_hunts.find(x=>x.id===args.p_hunt_id);if(!h||!h.active)return [{status:'unavailable',winner_name:null,message:null}];if(!h.winner_id){h.winner_id=id;return [{status:'claimed',winner_name:data.profiles[0]?.name||null,message:h.message}]}return [{status:h.winner_id===id?'already_claimed':'taken',winner_name:data.profiles.find(p=>p.id===h.winner_id)?.name||null,message:h.message}]}
+ if(name==='portal_secret_hunts_report')return data.portal_secret_hunts.map(h=>({id:h.id,title:h.title,emoji:h.emoji,placement:h.placement,active:h.active,winner_name:data.profiles.find(p=>p.id===h.winner_id)?.name||null,winner_at:h.winner_at||null}));
  if(name==='portal_home')return {
  readings:data.readings.length,completed:data.completions.filter(x=>x.member_id===id).length,
  badges:data.member_badges.filter(x=>x.member_id===id).length,notices:[...data.notices],
