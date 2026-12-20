@@ -95,7 +95,8 @@ async function start(){clearReads();if(!configured&&!preview){auth();return}try{
  const {profile,preferences,home:initial}=await db.rpc('portal_start')||{};
  if(user?.id!==account)return;
  if(initial)db.seedHome(initial);
- me=profile;pref=preferences;if(!me||me.access!=='active'){app.innerHTML='<div class="auth"><div class="auth-art"><img src="'+aura+'"><h1>Seu cantinho está quase pronto!</h1></div><div class="auth-form">'+brand()+'<h2>'+e(me?.access==='inactive'?'Acesso desativado':'Aguardando aprovação')+'</h2><p>Fale com a ADM do clube se precisar de ajuda.</p><div class="row switch">'+btn('Atualizar','refresh')+btn('Sair','logout','outline')+'</div></div></div>';return}await render();
+ me=profile;pref=preferences;if(!me||me.access!=='active'){app.innerHTML='<div class="auth"><div class="auth-art"><img src="'+aura+'"><h1>Seu cantinho está quase pronto!</h1></div><div class="auth-form">'+brand()+'<h2>'+e(me?.access==='inactive'?'Acesso desativado':'Aguardando aprovação')+'</h2><p>Fale com a ADM do clube se precisar de ajuda.</p><div class="row switch">'+btn('Atualizar','refresh')+btn('Sair','logout','outline')+'</div></div></div>';return}
+ const linkedReading=new URLSearchParams(location.search).get('reading');if(linkedReading)tab='readings';await render();if(linkedReading){const linked=(await db.list('readings',{id:linkedReading}))[0];if(linked){showDialog(linked.title,'<p><strong>'+e(linked.author)+'</strong>'+(linked.pages?' · '+e(linked.pages)+' páginas':'')+'</p><p>'+e(brDate(linked.start_date))+' a '+e(brDate(linked.end_date))+'</p><p class="pre-line">'+e(linked.synopsis||'')+'</p>'+btn('Marcar como concluída','complete:'+linked.id);}}
  if(typeof window!=='undefined'&&pref&&me?.avatar_path&&me?.club_since&&me?.birthday_day&&!navigator.connection?.saveData){
   const warm=()=>{if(user?.id!==account||document.hidden)return;
    void Promise.allSettled([db.list('events'),db.list('readings'),allBirthdays()]);
