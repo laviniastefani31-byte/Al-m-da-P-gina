@@ -91,3 +91,6 @@ body{background-color:#faf7ed;background-image:radial-gradient(#e5d5ba 1px,trans
 .members-secret{display:flex;justify-content:flex-end;margin:-14px 10px 6px 0;height:34px}
 .secret-members-treat{width:32px;height:32px;border:0;border-radius:50%;background:#fff4d8;box-shadow:0 2px 7px rgba(111,61,43,.12);font-size:19px;line-height:1;cursor:pointer;opacity:.58;transition:transform .2s ease,opacity .2s ease}
 .secret-members-treat:hover,.secret-members-treat:focus-visible{opacity:1;transform:scale(1.18) rotate(-8deg);outline:3px solid rgba(233,132,73,.24)}
+
+/* Aviso único do mimo da Amazon */
+.gift-popup{padding:20px 16px;border-radius:18px;background:#fff4d8;color:#6f3d2b;text-align:center;font-size:1.05rem;line-height:1.55}.gift-popup p{margin:0}.gift-aura,.gift-confetti{font-size:2rem;margin-bottom:10px}.gift-winner{background:linear-gradient(135deg,#fff4d8,#ffe2e5,#eadcf6);box-shadow:0 0 0 3px #f0b15b inset,0 8px 20px rgba(111,61,43,.12)}
