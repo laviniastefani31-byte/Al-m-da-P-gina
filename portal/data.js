@@ -2,12 +2,12 @@ import {config} from './config.js';
 import {monthNow,dueDate,eventDay} from './core.js?v=9';
 export const preview = (!config.url || typeof window==='undefined' || ['localhost','127.0.0.1'].includes(location.hostname)) && ['admin','member'].includes(new URLSearchParams(location.search).get('preview'));
 export const configured = !!(config.url && config.publishableKey);
-const tables=['preferences','registrations','applications','profiles','wishlist','personal_books','categories','readings','completions','events','notices','badges','member_badges','memories','birthday_members','birthday_payments','birthday_gifts','club_holidays'];
+const tables=['portal_secret_hunts','preferences','registrations','applications','profiles','wishlist','personal_books','categories','readings','completions','events','notices','badges','member_badges','memories','birthday_members','birthday_payments','birthday_gifts','club_holidays'];
 const data=Object.fromEntries(tables.map(t=>[t,[]]));
 const id='preview-person';
 let client,initializing;
 const localFiles=new Map();
-if(preview){data.profiles=[{id,name:'Lavínia • Prévia',role:new URLSearchParams(location.search).get('preview')==='admin'?'admin':'member',access:'active',bio:'',genres:'',favorites:'',joined_at:new Date().toISOString()}]}
+if(preview){data.portal_secret_hunts=[{id:'preview-hunt',title:'Docinho secreto — teste',emoji:'🍬',active:true,winner_id:null}];data.profiles=[{id,name:'Lavínia • Prévia',role:new URLSearchParams(location.search).get('preview')==='admin'?'admin':'member',access:'active',bio:'',genres:'',favorites:'',joined_at:new Date().toISOString()}]}
 async function api(){
  if(client)return client;
  if(!initializing)initializing=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm')
@@ -43,6 +43,8 @@ export const db={
   return {event:data.events.find(x=>x.id===args.event_key),mine:rows.some(r=>r.member_id===id),
    names:data.profiles[0].role==='admin'?rows.map(r=>data.profiles.find(p=>p.id===r.member_id)?.name||'Integrante'):null};
  }
+ if(name==='portal_secret_treat'){const h=data.portal_secret_hunts.find(x=>x.active&&(!x.winner_id||x.winner_id===id));return h?[{id:h.id,title:h.title,emoji:h.emoji,claimed:!!h.winner_id,winner_name:data.profiles.find(p=>p.id===h.winner_id)?.name||null}]:[]}
+ if(name==='claim_secret_treat'){const h=data.portal_secret_hunts.find(x=>x.id===args.p_hunt_id);if(!h||!h.active)return [{status:'unavailable',winner_name:null}];if(!h.winner_id){h.winner_id=id;return [{status:'claimed',winner_name:data.profiles[0]?.name||null}]}return [{status:h.winner_id===id?'already_claimed':'taken',winner_name:data.profiles.find(p=>p.id===h.winner_id)?.name||null}]}
  if(name==='portal_home')return {
  readings:data.readings.length,completed:data.completions.filter(x=>x.member_id===id).length,
  badges:data.member_badges.filter(x=>x.member_id===id).length,notices:[...data.notices],
