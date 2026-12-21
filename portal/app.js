@@ -61,7 +61,7 @@ async function openEvent(id){
 }
 
 const extraFields=p=>input('club_since','Entrada no clube','month',p.club_since?.slice(0,7)||'',true,'max="'+monthNow()+'"')+instagramInput(p)+amazonInput(p)+(p.id===user.id?input('phone','Celular com DDD (privado)','tel',pref?.phone||'',true)+(!pref?select('choice','Participar da vaquinha?', [['','Selecione'],['no','Não'],...(openFund()?[['yes','Sim, R$ 10 por mês']]:[])]):''):'');
-let user,me,tab='home',month=monthNow(),adminTab='members',mode='login',recovery=['recovery','invite'].includes(new URLSearchParams(location.hash.slice(1)).get('type')),busy=false,renderVersion=0,shelfFilter='all',paymentView='pending';
+let user,me,tab='home',month=monthNow(),adminTab='members',mode='login',recovery=['recovery','invite'].includes(new URLSearchParams(location.hash.slice(1)).get('type')),busy=false,renderVersion=0,shelfFilter='all',paymentView='pending',attendanceView='all';
 const logo='./aura_selo_oficial.webp',aura='./aura_mascote.webp';
 const brand=()=>'<div class="brand"><img src="'+logo+'" alt="Aura"><div><strong>Além da Página</strong><small>Clube de leitura</small></div></div>';
 const btn=(label,action,cls='secondary')=>'<button type="button" class="btn '+cls+'" data-action="'+e(action)+'">'+e(label)+'</button>';
@@ -180,9 +180,10 @@ async function admin(){if(!isAdmin())return empty('Acesso restrito.');if(isPayme
  if(adminTab==='secret_hunts'){const rows=await db.rpc('portal_secret_hunts_report');return html+heading('Relatório de Easter eggs','Histórico dos mimos escondidos no portal.')+(rows?.map(x=>card('<div class="row spread"><div><strong>'+e(x.emoji||'🎁')+' '+e(x.title)+'</strong><small>'+e(x.placement==='profile'?'Escondido no perfil':'Página inicial')+'</small></div>'+tag(x.active?'Ativo':'Encerrado',!!x.active)+'</div><p>'+(x.winner_name?'<strong>Encontrado por:</strong> '+e(x.winner_name)+'<br><small>'+e(x.winner_at?brDate(x.winner_at):'')+'</small>':'<span class="scrap-empty">Ainda não encontrado.</span>')+'</p>')).join('')||empty('Nenhum Easter egg registrado.'))}
  if(adminTab==='attendance'){
  const [books,records]=await Promise.all([db.list('readings'),db.list('completions')]);
- return html+heading('Participação','Últimas quatro LCs encerradas, da mais recente para a mais antiga.')+people.filter(x=>x.access==='active').map(p=>{
- const {level,marks}=attendance(p,books,records);
- return card('<strong>'+e(p.name)+'</strong><p>'+level+' · '+(marks.map(x=>x?'✓':'×').join('  ')||'Sem LCs encerradas')+'</p>')}).join('')
+ const rows=people.filter(x=>x.access==='active').map(p=>{const result=attendance(p,books,records);return {...p,...result}}).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR',{sensitivity:'base'}));
+ const filtered=attendanceView==='all'?rows:rows.filter(x=>attendanceView==='regular'?x.level.startsWith('🟢'):attendanceView==='alert'?x.level.startsWith('🟠'):x.level.startsWith('🔴'));
+ const filters='<div class="row shelf-filters">'+btn('Todas','attendanceview:all',attendanceView==='all'?'':'outline small')+btn('Regulares','attendanceview:regular',attendanceView==='regular'?'':'outline small')+btn('Em alerta','attendanceview:alert',attendanceView==='alert'?'':'outline small')+btn('Revisar saída','attendanceview:review',attendanceView==='review'?'':'outline small')+'</div>';
+ return html+heading('Participação','Últimas quatro LCs encerradas, da mais recente para a mais antiga.')+filters+'<p class="hint">'+filtered.length+' integrante'+(filtered.length===1?'':'s')+' exibida'+(filtered.length===1?'':'s')+'</p>'+filtered.map(p=>card('<strong>'+e(p.name)+'</strong><p>'+p.level+' · '+(p.marks.map(x=>x?'✓':'×').join('  ')||'Sem LCs encerradas')+'</p>')).join('')
  }
  if(adminTab==='applications')return html+(await db.list('applications')).map(x=>card('<h3>'+e(x.kind)+' · '+e(x.name)+'</h3><p>'+e(x.email)+'</p><p>'+e(x.message)+'</p>')).join('');
  if(adminTab==='members'){
@@ -250,7 +251,7 @@ async function action(s){const [a,b,c,d]=s.split(':');
  if(a==='joinbirthday'){if(confirm('Confirmar entrada no grupo e contribuição mensal de R$ 10 a partir de janeiro de 2027?')){await db.rpc('join_birthdays');if(pref){await db.edit('preferences',{member_id:user.id},{choice:'yes'});pref.choice='yes'}await render()}return}
  if(a==='pay'){showDialog('Enviar comprovante',form('pay',hidden('month',b)+input('proof','Comprovante (imagem ou PDF, até 10 MB)','file','',true,'accept="image/jpeg,image/png,image/webp,application/pdf"'),'Enviar para ADM'));return}
  if(a==='receipt'){const p=(await db.list('birthday_payments',{member_id:b,month:c+'-01'}))[0];if(!p)throw new Error('Comprovante indisponível.');const blob=await db.download('club-receipts',p.receipt_path);const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='comprovante-'+c+'.'+p.receipt_path.split('.').pop();link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);return}
- if(a==='paymentview'){paymentView=b;await render();return}
+ if(a==='paymentview'){paymentView=b;await render();return}if(a==='attendanceview'){attendanceView=b;await render();return}
  if(a==='secret-public'){const hunt=(await db.rpc('portal_secret_treat',{p_placement:'members'}))?.find(x=>x.id===b);if(hunt){showDialog('', '<div class="secret-reward-message">'+e(hunt.message||'Achou o easter egg!')+'</div>');}return}
  if(a==='secret'){const result=(await db.rpc('claim_secret_treat',{p_hunt_id:b}))?.[0];if(result?.status==='claimed'){await render();showDialog('','<div class="secret-reward-message">'+e(result.message||'Parabéns, você encontrou o mimo!')+'</div>');return}if(result?.status==='already_claimed'){notify('Você já encontrou este mimo! 🎁');return}if(result?.status==='taken'){notify('Poxa, alguém encontrou primeiro 😭');return}notify('Esse mimo não está mais disponível.');return}
  if(!isAdmin())return;
