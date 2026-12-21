@@ -140,9 +140,9 @@ function addLCs(id,s,books){
  for(const c of lcs){const book=books.find(x=>x.id===c.reading_id);if(book)s.push({...book,status:'finished',lc:true,completed_at:c.completed_at})}
 }
 function shelfSummary(s){
- const withPages=s.filter(x=>Number(x.pages)>0);
- const totalPages=withPages.reduce((n,x)=>n+Number(x.pages||0),0);
- return '<p>'+s.length+' livros na estante · '+totalPages+' páginas totais</p>';
+ const finished=s.filter(x=>x.status==='finished');
+ const totalPages=finished.reduce((n,x)=>n+Number(x.pages||0),0);
+ return '<p>'+finished.length+' livros concluídos · '+totalPages+' páginas concluídas</p>';
 }
 async function profile(){const {x,w,s,b,a:all,books}=await profileData(user.id);const hunt=(await db.rpc('portal_secret_treat',{p_placement:'profile',p_target_member_id:user.id}))?.[0];addLCs(user.id,s,books);const secretButton=hunt?'<div class="secret-profile-corner"><button type="button" class="secret-profile-treat" data-action="secret:'+e(hunt.id)+'" aria-label="Ver a mensagem">'+e(hunt.emoji||'📖')+'</button></div>':'';return heading('Meu perfil','Seu espaço dentro do clube.',btn('Editar perfil','editprofile'))+card(profileIntro(x,b,all))+secretButton+amazonBlock(x,true)+card('<div class="person"><img width="68" src="'+logo+'"><div><strong>Além da Página · '+String(me.card_no||1).padStart(4,'0')+'</strong><p>'+e(me.name)+' · '+e(titleOf(me))+'</p></div></div>')+profileFold('🎁 Minha wishlist',btn('+ Novo livro','edit:wishlist:')+(w.map(x=>wishCard(x,true)).join('')||empty('Sua wishlist está vazia.')))+profileFold('📚 Minha estante', shelfSummary(s)+btn('+ Novo livro','edit:personal_books:')+shelfBlock(s,true))}
 function wishCard(x,own){return card('<div class="book">'+bookCover(x.cover_url)+'<div><h3>'+e(x.title)+'</h3><p>'+e(x.author)+'</p>'+ext(x.url,'Ver livro')+'</div></div>'+(own?actions('wishlist',x.id):''))}
