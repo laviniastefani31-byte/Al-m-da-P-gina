@@ -31,8 +31,11 @@ function amazonBlock(x,own){
 async function profileData(id){
  const {profile:x,wishes:w,shelf:s,badges:a,books}=await db.rpc('portal_profile',{person_key:id})||{};
  if(!x)throw new Error('Perfil indisponível.');
+ const completions=await db.list('completions',{member_id:id});
+ const completedByReading=new Map(completions.map(z=>[z.reading_id,z.completed_at]));
+ books.forEach(z=>z.completed_at=completedByReading.get(z.id)||null);
  const b=a.map(z=>({member_id:id,badge_id:z.id}));
- activity=books.map(z=>({reader:id,reading_id:z.id}));
+ activity=books.map(z=>({reader:id,reading_id:z.id,completed_at:z.completed_at}));
  return {x,w,s,b,a,books};
 }
 function eventHeading(x){
@@ -133,7 +136,8 @@ const eventArt=x=>cover(x.cover_url,'Capa do evento');
 const eventText=x=>(x.prize?'Prêmio: '+x.prize+'\n':'')+(x.description||'');
 const eventCard=x=>card('<button type="button" class="event-open" data-action="eventview:'+e(x.id)+'">'+eventArt(x)+'<strong>'+e(x.title)+' ›</strong></button><p>'+e(brDate(x.starts_at))+' · '+e(x.location||'A definir')+'</p><p class="pre-line">'+e(eventText(x))+'</p>'+btn(isAdmin()?'Ver inscritas':'Abrir evento','eventview:'+x.id)+(isAdmin()?actions('events',x.id):''));
 function addLCs(id,s,books){
- for(const c of activity.filter(x=>x.reader===id)){const book=books.find(x=>x.id===c.reading_id);if(book)s.push({...book,status:'finished',lc:true})}
+ const lcs=activity.filter(x=>x.reader===id).sort((a,b)=>String(b.completed_at||'').localeCompare(String(a.completed_at||'')));
+ for(const c of lcs){const book=books.find(x=>x.id===c.reading_id);if(book)s.push({...book,status:'finished',lc:true,completed_at:c.completed_at})}
  return '<p>'+s.filter(x=>x.status==='finished').length+' livros lidos · '+s.reduce((n,x)=>n+(x.status==='finished'?Number(x.pages||0):0),0)+' páginas informadas</p>';
 }
 async function profile(){const {x,w,s,b,a:all,books}=await profileData(user.id);const hunt=(await db.rpc('portal_secret_treat',{p_placement:'profile',p_target_member_id:user.id}))?.[0];addLCs(user.id,s,books);const secretButton=hunt?'<div class="secret-profile-corner"><button type="button" class="secret-profile-treat" data-action="secret:'+e(hunt.id)+'" aria-label="Ver a mensagem">'+e(hunt.emoji||'📖')+'</button></div>':'';return heading('Meu perfil','Seu espaço dentro do clube.',btn('Editar perfil','editprofile'))+card(profileIntro(x,b,all))+secretButton+amazonBlock(x,true)+card('<div class="person"><img width="68" src="'+logo+'"><div><strong>Além da Página · '+String(me.card_no||1).padStart(4,'0')+'</strong><p>'+e(me.name)+' · '+e(titleOf(me))+'</p></div></div>')+profileFold('🎁 Minha wishlist',btn('+ Novo livro','edit:wishlist:')+(w.map(x=>wishCard(x,true)).join('')||empty('Sua wishlist está vazia.')))+profileFold('📚 Minha estante', '<p>'+s.filter(x=>x.status==='finished').length+' livros lidos · '+s.reduce((n,x)=>n+(x.status==='finished'?Number(x.pages||0):0),0)+' páginas informadas</p>'+btn('+ Novo livro','edit:personal_books:')+shelfBlock(s,true))}
