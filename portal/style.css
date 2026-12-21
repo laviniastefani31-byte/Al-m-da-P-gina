@@ -106,3 +106,19 @@ body{background-color:#faf7ed;background-image:radial-gradient(#e5d5ba 1px,trans
 
 /* Compact entry links below the main login */
 .auth-paths{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line);text-align:center}.auth-paths-title{font-size:13px;font-weight:500;color:var(--muted);margin:0 0 9px}.auth-path-grid{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.auth-path{border:0;box-shadow:none;background:transparent;padding:0;display:block;text-align:center}.auth-path .btn{font-size:13px;padding:9px 13px}.auth-path-icon,.auth-path strong,.auth-path small{display:none}
+
+@media(max-width:600px){
+ .auth{gap:12px;padding:12px 14px}
+ .auth-art{padding:12px}
+ .auth-art img{width:80px;max-height:100px;margin-bottom:5px}
+ .auth-art h1{font-size:24px}
+ .auth-art p{font-size:12px}
+ .auth-form h2{font-size:32px;margin:14px 0 6px}
+ .auth-form>p{font-size:16px;line-height:1.35;margin:0 0 8px}
+ .auth-form .form{margin-top:12px}
+ .auth-form .switch{margin-top:10px;gap:8px}
+ .auth-form .switch .btn{font-size:14px;padding:10px 12px}
+ .auth-paths{margin-top:10px;padding-top:10px}
+ .auth-paths-title{font-size:12px;margin-bottom:7px}
+ .auth-path .btn{font-size:12px;padding:7px 10px}
+}
