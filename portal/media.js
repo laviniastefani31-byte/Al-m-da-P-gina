@@ -1,11 +1,26 @@
 import {db,preview} from './data.js?v=9';
 import {esc,safeUrl} from './core.js?v=9';
 
+const MEDIA_CACHE_KEY='portal-media-signed-v1';
 const cache=new Map();
+try{
+ const saved=JSON.parse(sessionStorage.getItem(MEDIA_CACHE_KEY)||'{}');
+ for(const [key,item] of Object.entries(saved))
+  if(item?.url&&item.until>Date.now())cache.set(key,item);
+}catch{}
+function persistCache(){
+ try{
+  const saved={};
+  for(const [key,item] of cache)
+   if(item?.url&&item.until>Date.now())saved[key]=item;
+  sessionStorage.setItem(MEDIA_CACHE_KEY,JSON.stringify(saved));
+ }catch{}
+}
 let generation=0;
 export function clearMedia(){
  generation++;
  cache.clear();
+ try{sessionStorage.removeItem(MEDIA_CACHE_KEY)}catch{}
 }
 export function cover(value,alt='Capa do livro'){
  if(!value)return '';
@@ -33,6 +48,7 @@ export async function hydrateMedia(){
     if(current!==generation)return;
     for(const row of rows)if(row?.signedUrl&&row.path)
      cache.set(bucket+row.path,{url:row.signedUrl,until:Date.now()+480000});
+     persistCache();
    }catch{ /* Keep initials visible if storage is temporarily unavailable. */ }
   }
   for(const el of elements){
@@ -41,7 +57,7 @@ export async function hydrateMedia(){
    if(attr==='avatar'){
     const img=document.createElement('img');
     img.alt='Foto de perfil';img.className=el.className;
-    img.loading='lazy';img.decoding='async';
+    img.loading='eager';img.decoding='async';
     img.onerror=()=>img.replaceWith(el);
     img.src=item.url;el.replaceWith(img);
    }else{el.src=item.url;el.removeAttribute('data-cover')}
