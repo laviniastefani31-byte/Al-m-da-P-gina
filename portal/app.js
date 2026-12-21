@@ -1,4 +1,4 @@
-import {cover,prepareImage,photoInput,hydrateMedia,clearMedia} from './media.js?v=11';
+import {cover,prepareImage,photoInput,hydrateMedia,clearMedia} from './media.js?v=12';
 import {db,clearReads,preview,configured} from './data.js?v=11';
 import {attendance,esc as e,safeUrl,today,monthNow,brDate,monthLabel,eventDay,money,monthsBetween,dueDate,paymentState,csv,validateBirth,dateTimeInput,toIso} from './core.js?v=11';
 function applicationWhatsAppLink(x){
