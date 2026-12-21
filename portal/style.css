@@ -94,3 +94,6 @@ body{background-color:#faf7ed;background-image:radial-gradient(#e5d5ba 1px,trans
 
 /* Aviso único do mimo da Amazon */
 .gift-popup{padding:20px 16px;border-radius:18px;background:#fff4d8;color:#6f3d2b;text-align:center;font-size:1.05rem;line-height:1.55}.gift-popup p{margin:0}.gift-aura,.gift-confetti{font-size:2rem;margin-bottom:10px}.gift-winner{background:linear-gradient(135deg,#fff4d8,#ffe2e5,#eadcf6);box-shadow:0 0 0 3px #f0b15b inset,0 8px 20px rgba(111,61,43,.12)}
+
+
+.member-instagram{display:inline-flex;align-items:center;gap:4px;margin:6px 0 2px;color:#a65a42;font-size:.82rem;font-weight:700;text-decoration:none}.member-instagram:hover{text-decoration:underline;color:#7d3f31}
