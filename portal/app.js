@@ -1,7 +1,7 @@
 import {cover,prepareImage,photoInput,hydrateMedia,clearMedia} from './media.js?v=12';
 import {db,clearReads,preview,configured} from './data.js?v=11';
 import {attendance,esc as e,safeUrl,today,monthNow,brDate,monthLabel,eventDay,money,monthsBetween,dueDate,paymentState,csv,validateBirth,dateTimeInput,toIso} from './core.js?v=11';
-function applicationWhatsAppLink(x){
+function applicationWhatsAppLink(x,details){
  if(x.kind!=='Clube')return '';
  const phone=String(x.phone||'').trim();
  if(!/^\+?[\d\s().-]+$/.test(phone))return '';
@@ -12,7 +12,15 @@ function applicationWhatsAppLink(x){
  if(!/^[1-9]\d{7,14}$/.test(number))return '';
  if((!international||number.startsWith('55'))&&!/^55[1-9]\d(?:[2-5]\d{7}|9\d{8})$/.test(number))return '';
  const name=String(x.name||'').trim().split(/\s+/)[0];
- const message=(name?'Oi, '+name+'!':'Oi!')+' Aqui é do clube de leitura Além da Página 🦊📚 Recebemos sua inscrição e queremos conversar com você sobre os próximos passos para participar. Tudo bem?';
+ const welcome=(name?'Oiii, '+name+'!':'Oiii!')+' 🧡 Aqui é do Além da Página. Recebemos sua inscrição!';
+ const canIncludePayment=Boolean(details?.pix_key&&details?.club_invite_url&&x.fee_agreed&&['new','contacted'].includes(x.status||'new'));
+ const message=canIncludePayment?[welcome,
+ 'A taxa de entrada é de R$ 25, paga uma única vez.',
+ 'Chave Pix: '+details.pix_key,
+ 'Depois de pagar, manda o comprovante aqui mesmo, por favor. Assim que a gente confirmar, você já pode entrar no grupo do clube 🦊📚',
+ 'Grupo do WhatsApp: '+details.club_invite_url,
+ 'Portal do clube: https://laviniastefani31-byte.github.io/Al-m-da-P-gina/portal/'
+ ].join('\n\n'):welcome+' Queremos conversar com você sobre os próximos passos. Tudo bem?';
  const href='https://wa.me/'+number+'?text='+encodeURIComponent(message);
  return '<p><a class="btn small" href="'+e(href)+'" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a></p>';
 }
@@ -309,7 +317,7 @@ async function action(s){const [a,b,c,d]=s.split(':');
  if(a==='secret-public'){const hunt=(await db.rpc('portal_secret_treat',{p_placement:'members'}))?.find(x=>x.id===b);if(hunt){showDialog('', '<div class="secret-reward-message">'+e(hunt.message||'Achou o easter egg!')+'</div>');}return}
  if(a==='secret'){const result=(await db.rpc('claim_secret_treat',{p_hunt_id:b}))?.[0];if(result?.status==='claimed'){await render();showDialog('','<div class="secret-reward-message">'+e(result.message||'Parabéns, você encontrou o mimo!')+'</div>');return}if(result?.status==='already_claimed'){showDialog('','<div class="secret-reward-message">Você já encontrou este mimo! 🎁</div>');return}if(result?.status==='taken'){showDialog('','<div class="secret-reward-message">Poxa, alguém encontrou primeiro 😭<br><small>Mas continua procurando — ainda pode ter outro escondido!</small></div>');return}showDialog('','<div class="secret-reward-message">Esse mimo não está mais disponível.<br><small>Continue procurando pelo próximo!</small></div>');return}
  if(!isAdmin())return;
- if(a==='view-application'&&isAdmin()&&!isPaymentOnlyAdmin()&&!isEventOnlyAdmin()){const x=(await db.list('applications',{id:b}))[0];if(!x)return;const labels={new:'Ainda não chamei',contacted:'Chamada',joined:'Entrou',declined:'Não entrou'};showDialog('Inscrição de '+x.name,'<div class="notice"><strong>'+e(x.kind==='Clube'?'Integrante':'Autora')+'</strong><br>Status: '+e(labels[x.status||'new'])+'</div><p><strong>Nome:</strong> '+e(x.name)+'</p><p><strong>E-mail:</strong> '+e(x.email)+'</p>'+(x.instagram_handle?'<p><strong>Instagram:</strong> '+e(x.instagram_handle)+'</p>':'')+(x.phone?'<p><strong>Telefone:</strong> '+e(x.phone)+'</p>':'')+applicationWhatsAppLink(x)+(x.participation_type?'<p><strong>Tipo:</strong> '+e(x.participation_type==='new_member'?'Nova integrante':'Já participou do clube')+'</p>':'')+(x.fee_agreed?'<p><strong>Taxa:</strong> De acordo com R$ 25</p>':'')+'<hr><p class="pre-line">'+e(x.message)+'</p><div class="row">'+btn('Ainda não chamei','application-status:'+x.id+':new','outline small')+btn('Já chamei','application-status:'+x.id+':contacted','outline small')+btn('Entrou','application-status:'+x.id+':joined','small')+btn('Não entrou','application-status:'+x.id+':declined','danger small')+btn('Excluir','delete-application:'+x.id,'danger small')+'</div>');return}
+ if(a==='view-application'&&isAdmin()&&!isPaymentOnlyAdmin()&&!isEventOnlyAdmin()){const x=(await db.list('applications',{id:b}))[0];if(!x)return;let contactDetails=null;if(!preview&&x.kind==='Clube'&&x.fee_agreed&&['new','contacted'].includes(x.status||'new')){try{[contactDetails]=await db.list('application_contact_config',{id:1},'pix_key,club_invite_url')}catch{}}const labels={new:'Ainda não chamei',contacted:'Chamada',joined:'Entrou',declined:'Não entrou'};showDialog('Inscrição de '+x.name,'<div class="notice"><strong>'+e(x.kind==='Clube'?'Integrante':'Autora')+'</strong><br>Status: '+e(labels[x.status||'new'])+'</div><p><strong>Nome:</strong> '+e(x.name)+'</p><p><strong>E-mail:</strong> '+e(x.email)+'</p>'+(x.instagram_handle?'<p><strong>Instagram:</strong> '+e(x.instagram_handle)+'</p>':'')+(x.phone?'<p><strong>Telefone:</strong> '+e(x.phone)+'</p>':'')+applicationWhatsAppLink(x,contactDetails)+(x.participation_type?'<p><strong>Tipo:</strong> '+e(x.participation_type==='new_member'?'Nova integrante':'Já participou do clube')+'</p>':'')+(x.fee_agreed?'<p><strong>Taxa:</strong> De acordo com R$ 25</p>':'')+'<hr><p class="pre-line">'+e(x.message)+'</p><div class="row">'+btn('Ainda não chamei','application-status:'+x.id+':new','outline small')+btn('Já chamei','application-status:'+x.id+':contacted','outline small')+btn('Entrou','application-status:'+x.id+':joined','small')+btn('Não entrou','application-status:'+x.id+':declined','danger small')+btn('Excluir','delete-application:'+x.id,'danger small')+'</div>');return}
  if(a==='delete-application'){if(!confirm('Excluir esta inscrição? Ela desaparecerá da lista.'))return;await db.remove('applications',{id:b});dialog.close();await render();return}
  if(a==='access'){if(confirm('Confirma a alteração de acesso?')){await db.rpc('set_member_access',{target:b,new_access:c});await render()}return}
  if(a==='birthday-access'){if(confirm('Alterar participação no grupo de aniversário?')){await db.rpc('set_birthday_access',{target:b,enabled:c==='true'});await render()}return}
