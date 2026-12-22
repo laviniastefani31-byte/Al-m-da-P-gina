@@ -205,3 +205,7 @@ body{background-color:#faf7ed;background-image:radial-gradient(#e5d5ba 1px,trans
 .birthday-person-fold[open] .birthday-summary-mark{font-size:0}
 .birthday-person-fold[open] .birthday-summary-mark:after{content:'−';font-size:1.35rem}
 .birthday-person-body{padding:0 14px 14px;border-top:1px dashed #e5cda0}
+
+.birthday-secret{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px 12px;border:1px dashed #efb067;border-radius:14px;background:#fff3df;color:var(--muted)}
+.birthday-secret button{width:48px;height:48px;border-radius:50%;border:2px solid #efb067;background:#fffaf2;font-size:1.55rem;cursor:pointer}
+.birthday-secret small{font-size:.84rem}
