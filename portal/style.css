@@ -193,3 +193,15 @@ body{background-color:#faf7ed;background-image:radial-gradient(#e5d5ba 1px,trans
 .portal-version{display:inline-flex;align-items:center;padding:6px 9px;border:1px solid #e7c99d;border-radius:999px;background:#fff8ec;color:#9a532b;font-size:11px;font-weight:700;white-space:nowrap}
 @media(max-width:760px){.portal-version{font-size:10px;padding:5px 8px}.top{display:flex;align-items:center;gap:7px}.top>span:first-child{flex:1}.top .portal-version{order:2}.top .reload{order:3}.top .date{display:none}}
 
+
+.birthday-person-fold{margin:0;background:#fffaf2;border:1px solid #efc98f;border-radius:16px;overflow:hidden}
+.birthday-person-fold>summary{cursor:pointer;list-style:none;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.birthday-person-fold>summary::-webkit-details-marker{display:none}
+.birthday-person-summary .person{display:flex;align-items:center;gap:10px;min-width:0}
+.birthday-person-summary .person>span{display:grid;gap:3px;min-width:0}
+.birthday-person-summary .person strong{overflow-wrap:anywhere}
+.birthday-person-summary .birthday-line{display:block}
+.birthday-summary-mark{font-size:1.35rem;color:var(--orange);font-weight:700;flex:none}
+.birthday-person-fold[open] .birthday-summary-mark{font-size:0}
+.birthday-person-fold[open] .birthday-summary-mark:after{content:'−';font-size:1.35rem}
+.birthday-person-body{padding:0 14px 14px;border-top:1px dashed #e5cda0}
