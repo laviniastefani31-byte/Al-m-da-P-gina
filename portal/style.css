@@ -122,3 +122,20 @@ body{background-color:#faf7ed;background-image:radial-gradient(#e5d5ba 1px,trans
  .auth-paths-title{font-size:12px;margin-bottom:7px}
  .auth-path .btn{font-size:12px;padding:7px 10px}
 }
+
+/* Pesquisa obrigatória do clube */
+.survey-lead{padding:16px 18px;margin-bottom:16px;border:1px solid #edc58c;border-radius:16px;background:linear-gradient(135deg,#fff0d8,#fff8ec);color:#704334;line-height:1.55}
+.survey-lead strong{color:#a4491c}
+.survey-lead p{margin:7px 0 0}
+.form .survey-question{display:block;padding:16px 17px;margin:14px 0;border:1px solid #ead2b3;border-radius:16px;background:#fffdfa}
+.form .survey-question>strong{display:block;color:#704334;font-family:Fredoka,system-ui;font-size:1.15rem;line-height:1.25}
+.form .survey-question small{display:block;margin:6px 0 10px;color:var(--muted);font-size:.9rem;line-height:1.45}
+.form .survey-question textarea{display:block;min-height:120px;width:100%;resize:vertical}
+.form .survey-question.important{border:2px solid #e88745;background:linear-gradient(135deg,#fff0db,#fff9ef);box-shadow:0 4px 0 #f5d8b8}
+.survey-question.important span{display:inline-block;margin-left:6px;padding:3px 7px;border-radius:10px;background:#e88745;color:white;font:600 .68rem Plus Jakarta Sans,system-ui;vertical-align:middle}
+.survey-report-answer{margin-top:12px;padding:12px 14px;border:1px dashed #e2c99e;border-radius:13px;background:#fffaf0}
+.survey-report-answer strong{color:#9d4b20}
+.survey-report-answer p{margin:6px 0 0;color:var(--muted)}
+.survey-report-answer.important{border:2px solid #e88745;background:#fff3e1}
+@media(max-width:600px){.survey-lead{padding:14px}.form .survey-question{padding:14px}.form .survey-question>strong{font-size:1.05rem}.survey-report-answer{padding:11px 12px}}
+
