@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Além da Página",
+  "short_name": "Além da Página",
+  "description": "Portal do clube de leitura",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff6ed",
+  "theme_color": "#F47A24",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./aura_selo_oficial.webp",
+      "sizes": "180x180",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}
