@@ -318,7 +318,25 @@ async function action(s){const [a,b,c,d]=s.split(':');
    const png=await renderMembershipCard(p,photoUrl);
    if(user?.id!==uid)return;
    const filename='carteirinha-alem-da-pagina-'+membershipNumber(p)+'.png';
-   showDialog('Minha carteirinha','<img src="'+png+'" alt="Carteirinha de '+e(p.name)+'" style="display:block;width:100%;height:auto;border-radius:14px"><div class="row" style="margin-top:14px"><a class="btn" download="'+e(filename)+'" href="'+png+'">Baixar carteirinha (PNG)</a></div><p class="hint">Você também pode tocar e segurar a imagem para salvá-la no celular.</p>');
+   // Safari/iOS may ignore downloads with a data: URL. Use a real PNG file
+   // and, on Apple mobile devices, offer the system's Save Image share sheet.
+   const bytes=Uint8Array.from(atob(png.split(',')[1]),ch=>ch.charCodeAt(0));
+   const file=new File([bytes],filename,{type:'image/png'});
+   const downloadUrl=URL.createObjectURL(file);
+   showDialog('Minha carteirinha','<img src="'+png+'" alt="Carteirinha de '+e(p.name)+'" style="display:block;width:100%;height:auto;border-radius:14px"><div class="row" style="margin-top:14px"><a id="membership-download" class="btn" download="'+e(filename)+'" href="'+downloadUrl+'">Baixar carteirinha (PNG)</a></div><p class="hint">No iPhone, use Salvar Imagem ou Salvar em Arquivos no menu que abrir.</p>');
+   const downloadButton=dialog.querySelector('#membership-download');
+   const appleMobile=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+   if(appleMobile&&navigator.share&&navigator.canShare?.({files:[file]})){
+    downloadButton.addEventListener('click',ev=>{
+     ev.preventDefault();
+     navigator.share({files:[file]}).catch(err=>{
+      if(err?.name==='AbortError')return;
+      const fallback=downloadButton.cloneNode(true);downloadButton.replaceWith(fallback);
+      notify('Toque novamente para baixar o arquivo PNG.');
+     });
+    });
+   }
+   dialog.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(downloadUrl),60000),{once:true});
   }finally{if(photoUrl&&!preview)URL.revokeObjectURL(photoUrl)}
   return;
  }
