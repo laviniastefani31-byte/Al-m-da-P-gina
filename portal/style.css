@@ -165,3 +165,26 @@ body{background-color:#faf7ed;background-image:radial-gradient(#e5d5ba 1px,trans
 .winner-option input{accent-color:#d2672d;width:19px;height:19px;flex:none}
 @media(max-width:600px){.event-award-summary{gap:7px}.event-award-summary>div{padding:11px 4px}.event-award-summary strong{font-size:1.35rem}.event-award-summary small{font-size:.72rem}.winner-picker{grid-template-columns:1fr}.event-award-ranking{padding:14px}}
 
+/* Memórias interativas de premiações */
+.memory-awards{margin:18px 0;padding:16px;border:2px solid #ead3a7;border-radius:20px;background:linear-gradient(135deg,#fffaf0,#fff4df);box-shadow:0 4px 0 #f0dfbd}
+.memory-awards-summary{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#fffdfa;cursor:pointer}
+.memory-awards-summary>span{font-size:2.2rem}
+.memory-awards-summary strong{display:block;color:#743d2d;font:600 1.2rem Fredoka,system-ui}
+.memory-awards-summary small{display:block;margin-top:3px;color:var(--muted)}
+.memory-awards-folds{display:grid;gap:9px;margin-top:12px}
+.memory-award-fold,.memory-old details{border:1px solid #e4c99d;border-radius:14px;background:#fffdfa;overflow:hidden}
+.memory-award-fold summary,.memory-old summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;cursor:pointer;color:#743d2d;font-weight:700;list-style:none}
+.memory-award-fold summary::-webkit-details-marker,.memory-old summary::-webkit-details-marker{display:none}
+.memory-award-fold summary::after,.memory-old summary::after{content:'+';font-size:1.35rem;color:#b55b28}
+.memory-award-fold[open] summary::after,.memory-old details[open]>summary::after{content:'−'}
+.memory-award-fold summary span{min-width:0;overflow-wrap:anywhere}
+.memory-award-fold summary small,.memory-old summary small{color:var(--muted);font-size:.8rem;font-weight:500;text-align:right}
+.memory-award-body{padding:0 14px 10px;border-top:1px dashed #ead7b8}
+.memory-award-body p{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:10px 0;border-bottom:1px solid #f1e3d0}
+.memory-award-body p:last-child{border-bottom:0}
+.memory-award-body p span{color:var(--muted);text-align:right}
+.memory-old{margin-top:20px}
+.memory-old>details{padding:0}
+.memory-old .grid{padding:12px}
+@media(max-width:600px){.memory-awards{padding:12px}.memory-awards-summary strong{font-size:1.05rem}.memory-award-fold summary,.memory-old summary{padding:12px}.memory-award-body p{align-items:flex-start;flex-direction:column;gap:3px}.memory-award-body p span{text-align:left}}
+
