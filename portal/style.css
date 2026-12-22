@@ -211,4 +211,4 @@ body{background-color:#faf7ed;background-image:radial-gradient(#e5d5ba 1px,trans
 .birthday-secret small{font-size:.84rem}
 
 .birthday-person-fold{position:relative}
-.birthday-secret-hit{position:absolute;left:16px;top:18px;width:58px;height:58px;border:0;border-radius:50%;background:transparent;opacity:.28;filter:saturate(.7);font-size:1.7rem;cursor:pointer;z-index:2}
+.birthday-secret-hit{position:absolute;right:18px;top:16px;width:28px;height:28px;border:0;border-radius:50%;background:#fff4d8;box-shadow:0 2px 7px rgba(111,61,43,.1);font-size:17px;line-height:1;cursor:pointer;opacity:.18;transition:transform .2s ease,opacity .2s ease;z-index:3}
