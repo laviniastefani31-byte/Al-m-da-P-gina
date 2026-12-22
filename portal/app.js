@@ -100,10 +100,10 @@ const heading=(title,sub='',action='')=>'<div class="heading"><div><h1>'+e(title
 const empty=(s)=>'<div class="empty">'+e(s)+'</div>', card=(s)=>'<article class="card">'+s+'</article>';
 const tag=(s,good=false)=>'<span class="tag '+(good?'good':'')+'">'+e(s)+'</span>';
 const prizeColors=['#ffe9c8','#f9d9e5','#e7ddf7','#dff0dd','#f8e2be'];
-const prizeItems=value=>String(value||'').split(/[\\n,;|]+/).map(x=>x.trim()).filter(Boolean);
+const prizeItems=value=>String(value||'').split(/[\n,;|]+/).map(x=>x.trim()).filter(Boolean);
 const prizeChip=(value,index,extra='')=>'<span class="prize-chip" style="display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;border:1px solid #ecd3b6;color:#6a382a;line-height:1.2;background:'+prizeColors[index%prizeColors.length]+';'+extra+'">'+e(value)+'</span>';
 const prizeTags=value=>{const items=prizeItems(value);return items.length?'<div class="prize-tags" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'+items.map((x,i)=>prizeChip(x,i)).join('')+'</div>':''};
-const prizeEditor=value=>{const items=prizeItems(value);return '<div class="prize-editor"><label>Prêmios do evento<small>Adicione cada prêmio como uma etiquetinha. Você poderá escolher um diferente para cada ganhadora.</small></label><div class="prize-add-row"><input data-prize-input type="text" placeholder="Digite um prêmio"><button type="button" class="btn outline small" data-prize-add>Adicionar</button></div><input type="hidden" name="prize" value="'+e(items.join('\\n'))+'"><div data-prize-tags class="prize-tags" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'+(items.length?items.map((x,i)=>'<span class="prize-chip" style="display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;border:1px solid #ecd3b6;color:#6a382a;line-height:1.2;background:'+prizeColors[i%prizeColors.length]+'">'+e(x)+' <button type="button" data-remove-prize="'+i+'" aria-label="Remover prêmio">×</button></span>').join(''):'<small class="hint">Nenhum prêmio adicionado ainda.</small>')+'</div></div>'};
+const prizeEditor=value=>{const items=prizeItems(value);return '<div class="prize-editor"><label>Prêmios do evento<small>Adicione cada prêmio como uma etiquetinha. Você poderá escolher um diferente para cada ganhadora.</small></label><div class="prize-add-row"><input data-prize-input type="text" placeholder="Digite um prêmio"><button type="button" class="btn outline small" data-prize-add>Adicionar</button></div><input type="hidden" name="prize" value="'+e(items.join('\n'))+'"><div data-prize-tags class="prize-tags" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'+(items.length?items.map((x,i)=>'<span class="prize-chip" style="display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;border:1px solid #ecd3b6;color:#6a382a;line-height:1.2;background:'+prizeColors[i%prizeColors.length]+'">'+e(x)+' <button type="button" data-remove-prize="'+i+'" aria-label="Remover prêmio">×</button></span>').join(''):'<small class="hint">Nenhum prêmio adicionado ainda.</small>')+'</div></div>'};
 const status={pending:'Aguardando aprovação',active:'Ativa',inactive:'Inativa',submitted:'Aguardando confirmação',confirmed:'Confirmado',rejected:'Rejeitado',unpaid:'Não enviado',overdue:'Em atraso',reading:'Lendo',finished:'Concluído',want:'Quero ler',sent:'Enviado',delivered:'Entregue'};
 const birthdayText=p=>p.birthday_day&&p.birthday_month?'🎂 Aniversário: '+String(p.birthday_day).padStart(2,'0')+'/'+String(p.birthday_month).padStart(2,'0'):'';
 const birthdayLine=p=>birthdayText(p)?'<small class="birthday-line">'+e(birthdayText(p))+'</small>':'';
@@ -229,7 +229,7 @@ const specs={
  wishlist:['livro',[['title','Título','text',1],['author','Autora ou autor'],['url','Link de compra','url'],['cover_url','Link da capa','url']]],
  personal_books:['livro',[['pages','Páginas','number'],['title','Título','text',1],['author','Autora ou autor'],['status','Status','select',[['reading','Lendo'],['finished','Concluído'],['want','Quero ler']]],['rating','Nota (1 a 5)','number'],['opinion','Minha opinião','textarea']]],
  readings:['leitura coletiva',[['title','Título','text',1],['author','Autora ou autor'],['publisher','Editora'],['pages','Páginas do livro','number'],['category_id','Categoria','categories'],['synopsis','Sinopse','textarea'],['start_date','Data de início','date',1],['end_date','Data de término','date'],['meeting_at','Encontro (horário de Brasília)','datetime-local']]],
- events:['evento',[['title','Nome do evento','text',1],['prize','Prêmios do evento (um por linha)','textarea'],['description','Descrição','textarea'],['category_id','Categoria','categories'],['starts_at','Início (horário de Brasília)','datetime-local',1],['ends_at','Fim (horário de Brasília)','datetime-local'],['location','Local ou link']]],
+ events:['evento',[['title','Nome do evento','text',1],['prize','Prêmios do evento','textarea'],['description','Descrição','textarea'],['category_id','Categoria','categories'],['starts_at','Início (horário de Brasília)','datetime-local',1],['ends_at','Fim (horário de Brasília)','datetime-local'],['location','Local ou link']]],
  notices:['aviso',[['title','Título','text',1],['body','Mensagem','textarea',1]]],
  badges:['insígnia',[['title','Nome','text',1],['description','Descrição','textarea'],['symbol','Emoji ou símbolo']]],
  memories:['memória',[['title','Título','text',1],['body','Lembrança','textarea'],['happened_on','Data','date',1],['image_url','Link da foto','url']]],
@@ -322,13 +322,13 @@ async function openEditor(t,id){if(!specs[t]||(!isAdmin()&&!['wishlist','persona
    const items=prizeItems(prizeHidden.value);
    prizeWrap.innerHTML=items.length?items.map((x,i)=>'<span class="prize-chip" style="display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;border:1px solid #ecd3b6;color:#6a382a;line-height:1.2;background:'+prizeColors[i%prizeColors.length]+'">'+e(x)+' <button type="button" data-remove-prize="'+i+'" aria-label="Remover prêmio">×</button></span>').join(''):'<small class="hint">Nenhum prêmio adicionado ainda.</small>';
    prizeWrap.querySelectorAll('[data-remove-prize]').forEach(button=>button.addEventListener('click',()=>{
-    const next=prizeItems(prizeHidden.value);next.splice(Number(button.dataset.removePrize),1);prizeHidden.value=next.join('\\n');redrawPrizes()
+    const next=prizeItems(prizeHidden.value);next.splice(Number(button.dataset.removePrize),1);prizeHidden.value=next.join('\n');redrawPrizes()
    }));
   };
   const addPrize=()=>{
    const value=prizeInput.value.trim();if(!value)return;
    const next=prizeItems(prizeHidden.value);if(!next.some(x=>x.toLocaleLowerCase('pt-BR')===value.toLocaleLowerCase('pt-BR')))next.push(value);
-   prizeHidden.value=next.join('\\n');prizeInput.value='';redrawPrizes()
+   prizeHidden.value=next.join('\n');prizeInput.value='';redrawPrizes()
   };
   dialog.querySelector('[data-prize-add]').addEventListener('click',addPrize);
   prizeInput.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();addPrize()}});
