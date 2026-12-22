@@ -393,7 +393,7 @@ async function action(s){const [a,b,c,d]=s.split(':');
   const winnerByMember=new Map(winners.map(x=>[x.member_id,x.prize||prizes[0]]));
   const options=people.sort((x,y)=>x.name.localeCompare(y.name,'pt-BR')).map(p=>{
    const selected=winnerByMember.has(p.id),current=winnerByMember.get(p.id)||prizes[0];
-   const choices=prizes.map((prize,i)=>'<button type="button" class="prize-chip prize-choice '+(prize===current?'selected':'')+'" data-prize-member="'+e(p.id)+'" data-prize-value="'+e(prize)+'" style="background:'+prizeColors[i%prizeColors.length]+'">'+e(prize)+'</button>').join('');
+   const choices=prizes.map((prize,i)=>'<button type="button" class="prize-chip prize-choice '+(prize===current?'selected':'')+'" data-prize-choice data-prize-member="'+e(p.id)+'" data-prize-value="'+e(prize)+'" style="background:'+prizeColors[i%prizeColors.length]+'">'+e(prize)+'</button>').join('');
    return '<div class="winner-option">'+avatar(p)+'<span style="flex:1"><span style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="winner_ids" value="'+e(p.id)+'" '+(selected?'checked':'')+'><strong>'+e(p.name)+'</strong></span><input type="hidden" name="prize_'+e(p.id)+'" value="'+e(current)+'"><div class="prize-tags prize-picks" data-prize-picks="'+e(p.id)+'">'+choices+'</div></span></div>'
   }).join('');
   showDialog('Ganhadoras · '+event.title,'<p>Marque quem ganhou e toque na etiquetinha do prêmio recebido. Cada pessoa pode ficar com um prêmio diferente.</p>'+form('event_winners',hidden('event_id',b)+'<div class="winner-picker">'+options+'</div>','Salvar ganhadoras'));
