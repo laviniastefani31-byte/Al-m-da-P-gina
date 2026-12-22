@@ -1,6 +1,6 @@
 import {renderMembershipCard,membershipNumber} from './member-card.js?v=2';
 import {mountPushAdmin,pushOwner} from './push-admin.js?v=1';
-import {mountPush,disconnectPush} from './push.js?v=20261222-03';
+import {mountPush,disconnectPush} from './push.js?v=20261222-04';
 import {cover,prepareImage,photoInput,hydrateMedia,clearMedia} from './media.js?v=12';
 import {db,clearReads,preview,configured} from './data.js?v=11';
 import {attendance,esc as e,safeUrl,today,monthNow,brDate,monthLabel,eventDay,money,monthsBetween,dueDate,paymentState,csv,validateBirth,dateTimeInput,toIso} from './core.js?v=11';
