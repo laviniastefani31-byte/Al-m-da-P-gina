@@ -2,7 +2,7 @@ self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('push',event=>{
  let data={};try{data=event.data?.json()||{}}catch{}
- event.waitUntil(self.registration.showNotification(data.title||'Além da Página 🧡',{body:data.body||'Tem novidade no clube!',icon:'./aura_selo_oficial.webp',badge:'./aura_selo_oficial.webp',tag:'alem-da-pagina-motivacao',data:{url:self.registration.scope}}));
+ event.waitUntil(self.registration.showNotification(data.title||'Além da Página 🧡',{body:data.body||'Tem novidade no clube!',icon:'./aura-icon-192.png',badge:'./aura-icon-192.png',tag:'alem-da-pagina-motivacao',data:{url:self.registration.scope}}));
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
