@@ -79,7 +79,7 @@ export function readCache(ttl=30000,now=Date.now){
 const recent=readCache();
 export const clearReads=recent.clear;
 db.seedHome=data=>recent.seed(JSON.stringify(['portal_home',{}]),data);
-const publicLists=new Set(['readings','events','badges','member_badges','categories']);
+const publicLists=new Set(['readings','events','badges','member_badges','categories','birthday_comments']);
 const baseList=db.list.bind(db),baseRPC=db.rpc.bind(db);
 db.list=(table,criteria={},fields='*')=>{
  const load=()=>baseList(table,criteria,fields);
@@ -88,7 +88,7 @@ db.list=(table,criteria={},fields='*')=>{
 };
 db.rpc=(name,args={})=>{
  const load=()=>baseRPC(name,args);
- if(['portal_home','club_activity','portal_profile'].includes(name))
+ if(['portal_home','club_activity','portal_profile','portal_rankings'].includes(name))
   return recent.read(JSON.stringify([name,args]),load);
  if(['portal_start','portal_event','shipments','birthday_calendar','birthday_due'].includes(name))return load();
  return load().finally(clearReads);
