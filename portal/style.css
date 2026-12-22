@@ -139,3 +139,29 @@ body{background-color:#faf7ed;background-image:radial-gradient(#e5d5ba 1px,trans
 .survey-report-answer.important{border:2px solid #e88745;background:#fff3e1}
 @media(max-width:600px){.survey-lead{padding:14px}.form .survey-question{padding:14px}.form .survey-question>strong{font-size:1.05rem}.survey-report-answer{padding:11px 12px}}
 
+/* Premiações dos eventos */
+.event-awards{margin-top:14px;padding:13px 15px;border:1px dashed #dfbb7c;border-radius:14px;background:#fff5df}
+.event-awards h3{margin:0 0 5px;color:#97451b}
+.event-awards p{margin:0;color:var(--muted)}
+.event-prize{padding:10px 12px;border-radius:12px;background:#fff2d8;color:#85451f}
+.event-admin-grid .card{display:flex;flex-direction:column;gap:8px}
+.event-admin-grid .card .row{margin-top:auto}
+.event-award-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.event-award-summary>div{padding:14px 8px;text-align:center;border:1px solid #e9c995;border-radius:15px;background:#fff6e5}
+.event-award-summary>div:nth-child(2){background:#fff0f1;border-color:#e5bac0}
+.event-award-summary>div:nth-child(3){background:#f8efff;border-color:#d5b7df}
+.event-award-summary strong{display:block;font:600 1.6rem Fredoka,system-ui;color:#8e421d}
+.event-award-summary small{display:block;color:var(--muted)}
+.event-award-ranking{margin-top:22px;padding:17px;border:2px solid #ead3a7;border-radius:18px;background:#fffdfa;box-shadow:0 4px 0 #f0dfbd}
+.event-award-ranking h2{margin:0;color:#753c2d;font-size:1.35rem}
+.event-award-ranking .card{padding:12px 14px;margin-top:9px}
+.award-total{color:#a4491c;white-space:nowrap}
+.winner-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:48vh;overflow:auto;padding:4px 0 12px}
+.winner-option{display:flex!important;align-items:center;gap:9px;padding:10px 11px;border:1px solid #ead4b8;border-radius:13px;background:#fffdfa;cursor:pointer}
+.winner-option:hover{background:#fff3dc}
+.winner-option .avatar{width:38px;height:38px;flex:none}
+.winner-option span:last-child{display:flex;align-items:center;gap:7px;min-width:0}
+.winner-option strong{overflow-wrap:anywhere}
+.winner-option input{accent-color:#d2672d;width:19px;height:19px;flex:none}
+@media(max-width:600px){.event-award-summary{gap:7px}.event-award-summary>div{padding:11px 4px}.event-award-summary strong{font-size:1.35rem}.event-award-summary small{font-size:.72rem}.winner-picker{grid-template-columns:1fr}.event-award-ranking{padding:14px}}
+
