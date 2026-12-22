@@ -122,7 +122,7 @@ async function start(){clearReads();if(!configured&&!preview){auth();return}try{
  const giftPopup=(await db.rpc('portal_gift_popup'))?.[0];const linkedReading=new URLSearchParams(location.search).get('reading');if(linkedReading)tab='readings';await render();if(giftPopup){showDialog(giftPopup.title,'<div class="gift-popup '+(giftPopup.is_winner?'gift-winner':'')+'">'+(giftPopup.is_winner?'<div class="gift-confetti">🎉 ✨ 🎊</div>':'<div class="gift-aura">🦊</div>')+'<p>'+e(giftPopup.message)+'</p></div>')}if(linkedReading){const linked=(await db.list('readings',{id:linkedReading}))[0];if(linked){showDialog(linked.title,'<p><strong>'+e(linked.author)+'</strong>'+(linked.pages?' · '+e(linked.pages)+' páginas':'')+'</p><p>'+e(brDate(linked.start_date))+' a '+e(brDate(linked.end_date))+'</p><p class="pre-line">'+e(linked.synopsis||'')+'</p>'+btn('Marcar como concluída','complete:'+linked.id));}}
  if(typeof window!=='undefined'&&pref&&me?.avatar_path&&me?.club_since&&me?.birthday_day&&!navigator.connection?.saveData){
   const warm=()=>{if(user?.id!==account||document.hidden)return;
-   void Promise.allSettled([db.list('events'),db.list('readings'),allBirthdays()]);
+   void Promise.allSettled([db.list('events'),db.list('readings'),allBirthdays(),db.rpc('portal_rankings'),db.list('birthday_comments')]);
   };
   if(window.requestIdleCallback)window.requestIdleCallback(warm,{timeout:1800});else setTimeout(warm,600);
  }
