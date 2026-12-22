@@ -307,7 +307,8 @@ async function action(s){const [a,b,c,d]=s.split(':');
  if(a==='eventview'){await openEvent(b);return}
  if(a==='amazon'){showDialog('Wishlist da Amazon',form('amazon','<p>Cole o link de compartilhamento da sua lista. As integrantes poderão abrir na Amazon. Para remover, deixe o campo vazio.</p>'+amazonInput(me),'Salvar link'));return}
  if(a==='birthday'){showDialog('Dar parabéns',form('birthday_comment',hidden('birthday_member_id',b)+textarea('body','Sua mensagem','',true),'Publicar parabéns'));return}
- if(a==='birthday-like'){const rows=await db.list('birthday_comment_likes',{comment_id:b,member_id:user.id});if(rows.length)await db.remove('birthday_comment_likes',{comment_id:b,member_id:user.id});else await db.add('birthday_comment_likes',{comment_id:b,member_id:user.id});await render();return}\n if(a==='delete-birthday-comment'){if(!confirm('Excluir seus parabéns?'))return;await db.remove('birthday_comments',{id:b});await render();return}
+ if(a==='birthday-like'){const rows=await db.list('birthday_comment_likes',{comment_id:b,member_id:user.id});if(rows.length)await db.remove('birthday_comment_likes',{comment_id:b,member_id:user.id});else await db.add('birthday_comment_likes',{comment_id:b,member_id:user.id});await render();return}
+ if(a==='delete-birthday-comment'){if(!confirm('Excluir seus parabéns?'))return;await db.remove('birthday_comments',{id:b});await render();return}
  if(a==='member'){await memberView(b);return}
  if(a==='complete'){const x=(await db.list('completions',{member_id:user.id,reading_id:b}))[0]||{};showDialog('Avalie a leitura',form('complete',hidden('reading_id',b)+textarea('liked','O que você mais gostou?',x.liked,true)+textarea('opinion','Sua opinião sobre o livro',x.opinion,true)+select('rating','Nota',[1,2,3,4,5].map(n=>[n,n+' estrela(s)']),x.rating||5),'Concluir LC'));return}
  if(a==='year'){fundYear=Math.max(2027,Math.min(9999,fundYear+Number(b)));await render();return}
