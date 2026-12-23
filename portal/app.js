@@ -474,14 +474,15 @@ function mountChristmasDecor(){
  if(document.getElementById('christmas-decor'))return;
  const style=document.createElement('style');
  style.id='christmas-decor-style';
- style.textContent='.christmas-decor{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;padding:4px 12px;border:1px solid #e9c795;border-radius:999px;background:rgba(255,246,231,.88);color:#7b3f32;font:600 12px Fredoka,system-ui;box-shadow:0 3px 10px rgba(112,70,54,.08);white-space:nowrap}.christmas-decor .red{color:#b84b3c}.christmas-decor .green{color:#557e5d}@media(max-width:600px){.christmas-decor{top:5px;font-size:10px;padding:3px 9px}}';
+ style.textContent='.christmas-decor{position:fixed;top:clamp(118px,16vh,170px);left:0;right:0;height:52px;pointer-events:none;z-index:6;overflow:hidden;opacity:.78}.christmas-decor .strand{position:absolute;left:-3%;width:106%;height:30px;border-top:2px solid rgba(112,75,59,.38);border-radius:50%;transform:rotate(2deg)}.christmas-decor .strand.second{top:25px;transform:rotate(-1deg)}.christmas-decor i{position:absolute;top:-5px;width:9px;height:9px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 8px 2px rgba(255,213,111,.65);animation:christmas-glow 3.2s ease-in-out var(--delay) infinite}.christmas-decor .second i{top:-5px;background:#fff0b8;box-shadow:0 0 7px 2px rgba(255,221,132,.56)}@keyframes christmas-glow{0%,100%{opacity:.48;transform:scale(.82)}45%{opacity:1;transform:scale(1.08)}65%{opacity:.62;transform:scale(.9)}}@media(max-width:600px){.christmas-decor{height:44px}.christmas-decor .strand{height:25px}.christmas-decor .strand.second{top:21px}.christmas-decor i{width:7px;height:7px;top:-4px}}';
  document.head.append(style);
- const decor=document.createElement('div');
- decor.id='christmas-decor';
- decor.className='christmas-decor';
- decor.setAttribute('aria-hidden','true');
- decor.innerHTML='<span class="green">🎄</span> Natal do Além da Página <span class="red">🎁</span>';
- document.body.append(decor);
+ const layer=document.createElement('div');
+ layer.id='christmas-decor';
+ layer.className='christmas-decor';
+ layer.setAttribute('aria-hidden','true');
+ const bulbs=offset=>'<div class="strand '+(offset?'second':'')+'">'+Array.from({length:11},(_,i)=>'<i style="left:'+((i*9)+2)+'%;--delay:-'+(i*.27)+'s"></i>').join('')+'</div>';
+ layer.innerHTML=bulbs(0)+bulbs(1);
+ document.body.append(layer);
 }
 mountChristmasDecor();
 start();
