@@ -470,34 +470,20 @@ dialog.addEventListener?.('cancel',()=>{eventRequest++});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearReads()});
 if(configured)db.watch((event,session)=>{if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='PASSWORD_RECOVERY')clearReads();if(event==='PASSWORD_RECOVERY'){recovery=true;mode='login';setTimeout(auth,0)}else if(event==='SIGNED_IN'&&user&&session?.user?.id!==user.id){location.reload();return}
 else if(event==='SIGNED_OUT'){dialog.close();clearMedia();pref=null;activity=[];renderVersion++;user=null;me=null;setTimeout(auth,0)}}).catch(()=>{});
-function mountChristmasSnow(){
- if(document.getElementById('christmas-snow'))return;
+function mountChristmasDecor(){
+ if(document.getElementById('christmas-decor'))return;
  const style=document.createElement('style');
- style.id='christmas-snow-style';
- style.textContent='@keyframes christmas-snow{0%{transform:translate3d(0,-10vh,0) rotate(0deg);opacity:0}12%{opacity:.28}50%{transform:translate3d(10px,50vh,0) rotate(120deg)}100%{transform:translate3d(-8px,115vh,0) rotate(240deg);opacity:.04}}#christmas-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}#christmas-snow span{position:absolute;top:-10vh;left:calc(var(--x)*1%);font-size:var(--s);color:rgba(255,255,255,.72);text-shadow:0 1px 3px rgba(125,82,66,.12);animation:christmas-snow var(--d) linear var(--delay) infinite}';
+ style.id='christmas-decor-style';
+ style.textContent='.christmas-decor{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;padding:4px 12px;border:1px solid #e9c795;border-radius:999px;background:rgba(255,246,231,.88);color:#7b3f32;font:600 12px Fredoka,system-ui;box-shadow:0 3px 10px rgba(112,70,54,.08);white-space:nowrap}.christmas-decor .red{color:#b84b3c}.christmas-decor .green{color:#557e5d}@media(max-width:600px){.christmas-decor{top:5px;font-size:10px;padding:3px 9px}}';
  document.head.append(style);
- const layer=document.createElement('div');
- layer.id='christmas-snow';
- layer.setAttribute('aria-hidden','true');
- layer.innerHTML=Array.from({length:18},(_,i)=>'<span style="--x:'+((i*53)%101)+';--s:'+((i%4)+7)+'px;--d:'+(14+(i%9))+'s;--delay:-'+(i%13)+'s">❄</span>').join('');
- document.body.append(layer);
+ const decor=document.createElement('div');
+ decor.id='christmas-decor';
+ decor.className='christmas-decor';
+ decor.setAttribute('aria-hidden','true');
+ decor.innerHTML='<span class="green">🎄</span> Natal do Além da Página <span class="red">🎁</span>';
+ document.body.append(decor);
 }
-function mountChristmasLights(){
- if(document.getElementById('christmas-lights'))return;
- const style=document.createElement('style');
- style.id='christmas-lights-style';
- style.textContent='.christmas-corner-lights{position:fixed;inset:0;pointer-events:none;z-index:6}.christmas-corner-lights .corner{position:absolute;display:flex;gap:7px;align-items:center}.christmas-corner-lights .tl{top:12px;left:12px}.christmas-corner-lights .tr{top:12px;right:12px}.christmas-corner-lights .bl{bottom:14px;left:12px}.christmas-corner-lights .br{bottom:14px;right:12px}.christmas-corner-lights i{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 7px var(--c);opacity:.42;animation:christmas-blink 2.8s ease-in-out var(--delay) infinite}@keyframes christmas-blink{0%,100%{opacity:.28;transform:scale(.82)}45%{opacity:.9;transform:scale(1.08)}65%{opacity:.45;transform:scale(.9)}}@media(max-width:600px){.christmas-corner-lights .corner{gap:5px}.christmas-corner-lights i{width:5px;height:5px}}';
- document.head.append(style);
- const layer=document.createElement('div');
- layer.id='christmas-lights';
- layer.className='christmas-corner-lights';
- layer.setAttribute('aria-hidden','true');
- const corner=cls=>'<span class="corner '+cls+'">'+['#e76f51','#f2b84b','#5f9d68','#d9864f'].map((color,i)=>'<i style="--c:'+color+';--delay:-'+(i*.45)+'s"></i>').join('')+'</span>';
- layer.innerHTML=corner('tl')+corner('tr')+corner('bl')+corner('br');
- document.body.append(layer);
-}
-mountChristmasSnow();
-mountChristmasLights();
+mountChristmasDecor();
 start();
 // Named exports allow exercising the same handlers in the offline test runner.
 export {start,action,submit};
