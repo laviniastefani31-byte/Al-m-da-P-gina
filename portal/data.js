@@ -2,7 +2,7 @@ import {config} from './config.js';
 import {monthNow,dueDate,eventDay} from './core.js?v=9';
 export const preview = (!config.url || typeof window==='undefined' || ['localhost','127.0.0.1'].includes(location.hostname)) && ['admin','member'].includes(new URLSearchParams(location.search).get('preview'));
 export const configured = !!(config.url && config.publishableKey);
-const tables=['portal_secret_hunts','preferences','registrations','applications','profiles','wishlist','personal_books','categories','readings','completions','events','notices','badges','member_badges','memories','birthday_members','birthday_payments','birthday_gifts','club_holidays'];
+const tables=['portal_secret_hunts','preferences','registrations','applications','profiles','wishlist','personal_books','categories','readings','completions','events','notices','badges','member_badges','memories','birthday_members','birthday_payments','birthday_gifts','club_holidays','bingo_games','bingo_cards','bingo_orders'];
 const data=Object.fromEntries(tables.map(t=>[t,[]]));
 const id='preview-person';
 let client,initializing;
