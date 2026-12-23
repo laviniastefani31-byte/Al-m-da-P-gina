@@ -482,7 +482,22 @@ function mountChristmasSnow(){
  layer.innerHTML=Array.from({length:18},(_,i)=>'<span style="--x:'+((i*53)%101)+';--s:'+((i%4)+7)+'px;--d:'+(14+(i%9))+'s;--delay:-'+(i%13)+'s">❄</span>').join('');
  document.body.append(layer);
 }
+function mountChristmasLights(){
+ if(document.getElementById('christmas-lights'))return;
+ const style=document.createElement('style');
+ style.id='christmas-lights-style';
+ style.textContent='.christmas-corner-lights{position:fixed;inset:0;pointer-events:none;z-index:6}.christmas-corner-lights .corner{position:absolute;display:flex;gap:7px;align-items:center}.christmas-corner-lights .tl{top:12px;left:12px}.christmas-corner-lights .tr{top:12px;right:12px}.christmas-corner-lights .bl{bottom:14px;left:12px}.christmas-corner-lights .br{bottom:14px;right:12px}.christmas-corner-lights i{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 7px var(--c);opacity:.42;animation:christmas-blink 2.8s ease-in-out var(--delay) infinite}@keyframes christmas-blink{0%,100%{opacity:.28;transform:scale(.82)}45%{opacity:.9;transform:scale(1.08)}65%{opacity:.45;transform:scale(.9)}}@media(max-width:600px){.christmas-corner-lights .corner{gap:5px}.christmas-corner-lights i{width:5px;height:5px}}';
+ document.head.append(style);
+ const layer=document.createElement('div');
+ layer.id='christmas-lights';
+ layer.className='christmas-corner-lights';
+ layer.setAttribute('aria-hidden','true');
+ const corner=cls=>'<span class="corner '+cls+'">'+['#e76f51','#f2b84b','#5f9d68','#d9864f'].map((color,i)=>'<i style="--c:'+color+';--delay:-'+(i*.45)+'s"></i>').join('')+'</span>';
+ layer.innerHTML=corner('tl')+corner('tr')+corner('bl')+corner('br');
+ document.body.append(layer);
+}
 mountChristmasSnow();
+mountChristmasLights();
 start();
 // Named exports allow exercising the same handlers in the offline test runner.
 export {start,action,submit};
