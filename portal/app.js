@@ -470,6 +470,19 @@ dialog.addEventListener?.('cancel',()=>{eventRequest++});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearReads()});
 if(configured)db.watch((event,session)=>{if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='PASSWORD_RECOVERY')clearReads();if(event==='PASSWORD_RECOVERY'){recovery=true;mode='login';setTimeout(auth,0)}else if(event==='SIGNED_IN'&&user&&session?.user?.id!==user.id){location.reload();return}
 else if(event==='SIGNED_OUT'){dialog.close();clearMedia();pref=null;activity=[];renderVersion++;user=null;me=null;setTimeout(auth,0)}}).catch(()=>{});
+function mountChristmasSnow(){
+ if(document.getElementById('christmas-snow'))return;
+ const style=document.createElement('style');
+ style.id='christmas-snow-style';
+ style.textContent='@keyframes christmas-snow{0%{transform:translate3d(0,-12vh,0) rotate(0deg);opacity:0}10%{opacity:.78}50%{transform:translate3d(18px,50vh,0) rotate(180deg)}100%{transform:translate3d(-12px,115vh,0) rotate(360deg);opacity:.12}}#christmas-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:40}#christmas-snow span{position:absolute;top:-12vh;left:calc(var(--x)*1%);font-size:var(--s);color:#fff;text-shadow:0 1px 5px rgba(125,82,66,.28);animation:christmas-snow var(--d) linear var(--delay) infinite}';
+ document.head.append(style);
+ const layer=document.createElement('div');
+ layer.id='christmas-snow';
+ layer.setAttribute('aria-hidden','true');
+ layer.innerHTML=Array.from({length:38},(_,i)=>'<span style="--x:'+((i*37)%101)+';--s:'+((i%4)+10)+'px;--d:'+(9+(i%7))+'s;--delay:-'+(i%11)+'s">❄</span>').join('');
+ document.body.append(layer);
+}
+mountChristmasSnow();
 start();
 // Named exports allow exercising the same handlers in the offline test runner.
 export {start,action,submit};
