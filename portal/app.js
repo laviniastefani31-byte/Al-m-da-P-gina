@@ -1,4 +1,4 @@
-import {renderMembershipCard,membershipNumber} from './member-card.js?v=2';
+import {renderMembershipCard,membershipNumber,membershipAdmin} from './member-card.js?v=3';
 import {mountPushAdmin,pushOwner} from './push-admin.js?v=1';
 import {mountPush,disconnectPush} from './push.js?v=20261222-04';
 import {cover,prepareImage,photoInput,hydrateMedia,clearMedia} from './media.js?v=12';
