@@ -17,7 +17,8 @@ function sparkle(c,x,y,r,fill=color.orange){c.save();c.translate(x,y);c.beginPat
 function tape(c,x,y,w,h,angle,fill){c.save();c.translate(x,y);c.rotate(angle);c.fillStyle=fill;c.globalAlpha=.88;c.fillRect(-w/2,-h/2,w,h);c.restore()}
 function adminLabel(c){round(c,1310,325,180,70,35,'#f8d9d1','#e5a99d',3);type(c,'ADM',1400,361,{size:42,align:'center',weight:600})}
 export function membershipNumber(p){const n=String(p?.card_no??'').trim();return /^\d+$/.test(n)&&Number(n)>0?n.padStart(4,'0'):null}
-// The public ADM title controls the badge on the card; panel permissions stay role-based.\nexport function membershipAdmin(p){return p?.access==='active'&&(p?.role==='admin'||p?.display_title==='ADM')}
+// The public ADM title controls the badge on the card; panel permissions stay role-based.
+export function membershipAdmin(p){return p?.access==='active'&&(p?.role==='admin'||p?.display_title==='ADM')}
 export async function renderMembershipCard(p,photoUrl){
  const number=membershipNumber(p);if(!number)throw new Error('Sua carteirinha ainda não possui número. Fale com a ADM do clube.');
  if(!p?.name||p.access!=='active')throw new Error('Carteirinha indisponível.');
