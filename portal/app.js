@@ -321,7 +321,7 @@ async function admin(){if(!isAdmin())return empty('Acesso restrito.');if(adminTa
 }
 async function openEditor(t,id){if(!specs[t]||(!isAdmin()&&!['wishlist','personal_books'].includes(t)))throw new Error('Acesso restrito.');let x=id?(await db.list(t,{[keyField(t)]:id}))[0]:{};if(!x)throw new Error('Registro não encontrado.');let fields='';let catalogBooks=[];
  if(t==='personal_books'&&!id){catalogBooks=await db.rpc('portal_book_catalog')||[];fields+=input('catalog_search','Pesquisar livro já cadastrado','search','',false,'placeholder="Digite o título ou autora…"')+'<div class="catalog-results" style="display:grid;gap:7px;margin:8px 0"></div><small class="hint">Digite e toque no livro para preencher os dados automaticamente.</small>'}
- if(['events','readings'].includes(t)){
+ if(['events','readings','wishlist'].includes(t)){
   if(x.cover_url)fields+='<div class="previous-cover">'+cover(x.cover_url,'Capa atual')+'<small>Capa atual · mantida se não escolher outra.</small></div>';
   fields+=input('cover_file',x.cover_url?'Trocar capa':'Escolher capa da galeria','file','',false,'accept="image/jpeg,image/png,image/webp"');
  }
@@ -492,8 +492,8 @@ if(type==='application'){const result=await db.rpc('portal_submit_application',{
  if(values.pages!=null&&(!Number.isInteger(values.pages)||values.pages<1))throw new Error('Informe um número de páginas válido.');
  if(t==='events'&&values.ends_at&&values.ends_at<values.starts_at)throw new Error('O fim precisa ser depois do início.');
  if(t==='readings'&&values.end_date&&values.end_date<values.start_date)throw new Error('Confira o período da LC.');
- if(['readings','events'].includes(t)&&v.cover_file?.size){
-  if(!isAdmin())throw new Error('Acesso restrito.');
+ if(['readings','events','wishlist'].includes(t)&&v.cover_file?.size){
+  if(['readings','events'].includes(t)&&!isAdmin())throw new Error('Acesso restrito.');
   values.cover_url='storage:'+await db.upload('club-covers',user.id,await prepareImage(v.cover_file));
  }
  if(t==='birthday_gifts'&&values.month<'2027-01-01')throw new Error('Selecione janeiro de 2027 ou um mês posterior.');if(t==='birthday_gifts'&&(!Number.isFinite(values.amount)||values.amount>50||values.amount<0))throw new Error('O presente deve respeitar o teto de R$ 50.');if(['wishlist','personal_books'].includes(t)&&!id)values.member_id=user.id;if(id){if(t==='club_holidays')delete values.day;await db.edit(t,{[keyField(t)]:id},values)}else await db.add(t,values)}
