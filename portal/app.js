@@ -167,30 +167,23 @@ function storyWrapText(ctx,text,x,y,maxWidth,lineHeight,maxLines=4){
 }
 async function shareStoryTemplate(){
  const root=document.querySelector('[data-story-editor]');if(!root)throw new Error('Editor indisponível.');
- const title=root.querySelector('[name="story_title"]')?.value.trim()||'Minha leitura';
- const author=root.querySelector('[name="story_author"]')?.value.trim()||'';
- const pages=root.querySelector('[name="story_pages"]')?.value.trim()||'';
- const status=root.querySelector('[name="story_status"]')?.value||'reading';
- const rating=Number(root.querySelector('[name="story_rating"]')?.value||0);
- const note=root.querySelector('[name="story_note"]')?.value.trim()||'';
- const statusLabel={reading:'LENDO AGORA',finished:'LEITURA FINALIZADA',lc:'LEITURA COLETIVA'}[status]||'MINHA LEITURA';
+ const title=root.querySelector('[name="story_title"]')?.value.trim()||'Minha leitura',author=root.querySelector('[name="story_author"]')?.value.trim()||'',pages=root.querySelector('[name="story_pages"]')?.value.trim()||'',status=root.querySelector('[name="story_status"]')?.value||'reading',rating=Number(root.querySelector('[name="story_rating"]')?.value||0),note=root.querySelector('[name="story_note"]')?.value.trim()||'',statusLabel={reading:'LENDO AGORA',finished:'LEITURA FINALIZADA',lc:'LEITURA COLETIVA'}[status]||'MINHA LEITURA';
  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;const ctx=canvas.getContext('2d');
- ctx.fillStyle='#f8efe0';ctx.fillRect(0,0,1080,1920);
- ctx.fillStyle='#f4c9a8';ctx.fillRect(0,0,1080,180);ctx.fillStyle='#efb18d';ctx.fillRect(0,174,1080,8);
- ctx.fillStyle='#6b392e';ctx.font='600 48px Plus Jakarta Sans, sans-serif';ctx.textAlign='center';ctx.fillText('Além da Página',540,92);ctx.font='400 23px Plus Jakarta Sans, sans-serif';ctx.fillText('CLUBE DE LEITURA',540,132);
- ctx.fillStyle='#fffaf2';ctx.beginPath();ctx.roundRect(52,230,976,1450,36);ctx.fill();ctx.strokeStyle='#e7c595';ctx.lineWidth=4;ctx.stroke();
- ctx.fillStyle='#c86637';ctx.font='700 34px Plus Jakarta Sans, sans-serif';ctx.textAlign='left';ctx.fillText(statusLabel,110,315);
- ctx.fillStyle='#6b392e';ctx.font='700 54px Plus Jakarta Sans, sans-serif';storyWrapText(ctx,title,110,445,860,68,2);
- ctx.font='400 30px Plus Jakarta Sans, sans-serif';ctx.fillStyle='#956f62';if(author)ctx.fillText(author,110,590);
- const img=root.querySelector('.story-preview .story-cover img');if(img){try{await new Promise((resolve)=>{if(img.complete)resolve();else{img.onload=resolve;img.onerror=resolve}});if(img.naturalWidth){ctx.save();ctx.shadowColor='rgba(95,55,44,.18)';ctx.shadowBlur=24;ctx.drawImage(img,110,660,360,520);ctx.restore()}}catch{}}
- ctx.fillStyle='#f6d8bd';ctx.beginPath();ctx.roundRect(525,680,430,170,26);ctx.fill();ctx.fillStyle='#6b392e';ctx.font='700 34px Plus Jakarta Sans, sans-serif';ctx.fillText(pages?pages+' páginas lidas':'Minha leitura',565,755);ctx.font='400 26px Plus Jakarta Sans, sans-serif';ctx.fillStyle='#956f62';ctx.fillText('no Além da Página',565,805);
- ctx.fillStyle='#d88a3e';ctx.font='700 54px Georgia, serif';ctx.fillText(rating?'★'.repeat(rating)+'☆'.repeat(5-rating):'☆ ☆ ☆ ☆ ☆',525,945);
- if(note){ctx.fillStyle='#fff1d9';ctx.beginPath();ctx.roundRect(110,1280,860,230,26);ctx.fill();ctx.fillStyle='#6b392e';ctx.font='400 29px Plus Jakarta Sans, sans-serif';storyWrapText(ctx,'“'+note+'”',155,1360,770,42,4)}
- ctx.fillStyle='#c86637';ctx.font='700 30px Plus Jakarta Sans, sans-serif';ctx.textAlign='center';ctx.fillText('Leia, compartilhe e marque o @alem.d pagina',540,1615);
- ctx.fillStyle='#6b392e';ctx.font='400 24px Plus Jakarta Sans, sans-serif';ctx.fillText('Ver no portal ↗',540,1655);
- const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Não foi possível preparar a arte.');
- const file=new File([blob],'alem-da-pagina-story.png',{type:'image/png'});const url='https://laviniastefani31-byte.github.io/Al-m-da-P-gina/portal/';
- if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})))await navigator.share({files:[file],title:'Minha leitura no Além da Página',text:'Minha leitura no Além da Página 🧡 '+url,url});else if(navigator.share)await navigator.share({title:'Minha leitura no Além da Página',text:'Minha leitura no Além da Página 🧡 '+url,url});else notify('Seu navegador não oferece compartilhamento direto neste aparelho.');
+ const photo=root.querySelector('[name="story_photo"]')?.files?.[0];
+ const drawCover=(image,x,y,w,h)=>{const scale=Math.max(w/image.width,h/image.height),sw=w/scale,sh=h/scale,sx=(image.width-sw)/2,sy=(image.height-sh)/2;ctx.drawImage(image,sx,sy,sw,sh,x,y,w,h)};
+ if(photo){const url=URL.createObjectURL(photo),image=await new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=url});URL.revokeObjectURL(url);if(image)drawCover(image,0,0,1080,1920);else{ctx.fillStyle='#9a7565';ctx.fillRect(0,0,1080,1920)}}else{ctx.fillStyle='#d7b39a';ctx.fillRect(0,0,1080,1920)}
+ const grad=ctx.createLinearGradient(0,0,0,1920);grad.addColorStop(0,'rgba(45,24,20,.22)');grad.addColorStop(.42,'rgba(45,24,20,.18)');grad.addColorStop(1,'rgba(45,24,20,.82)');ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1920);
+ ctx.strokeStyle='rgba(255,248,230,.9)';ctx.lineWidth=5;ctx.setLineDash([12,10]);ctx.roundRect(28,28,1024,1864,34);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#fff8e9';ctx.textAlign='left';ctx.font='700 34px Plus Jakarta Sans, sans-serif';ctx.fillText('Além da Página',70,95);ctx.font='400 17px Plus Jakarta Sans, sans-serif';ctx.fillText('CLUBE DE LEITURA',72,127);
+ ctx.fillStyle='#f4d3b4';ctx.beginPath();ctx.roundRect(70,190,260,54,27);ctx.fill();ctx.fillStyle='#6b392e';ctx.font='800 21px Plus Jakarta Sans, sans-serif';ctx.fillText(statusLabel,94,225);
+ ctx.fillStyle='#fffaf0';ctx.font='800 64px Plus Jakarta Sans, sans-serif';storyWrapText(ctx,title,70,365,780,74,2);ctx.font='400 29px Plus Jakarta Sans, sans-serif';ctx.fillStyle='#fff0df';if(author)ctx.fillText(author,72,520);
+ const coverImg=root.querySelector('.story-preview .story-cover img');if(coverImg){try{await new Promise(resolve=>{if(coverImg.complete)resolve();else{coverImg.onload=resolve;coverImg.onerror=resolve}});if(coverImg.naturalWidth){ctx.save();ctx.shadowColor='rgba(35,15,10,.5)';ctx.shadowBlur=24;drawCover(coverImg,75,615,350,500);ctx.restore()}}catch{}}
+ ctx.fillStyle='rgba(255,239,215,.92)';ctx.beginPath();ctx.roundRect(490,680,500,150,24);ctx.fill();ctx.fillStyle='#6b392e';ctx.font='800 34px Plus Jakarta Sans, sans-serif';ctx.fillText(pages?pages+' páginas lidas':'Minha leitura',525,748);ctx.font='400 25px Plus Jakarta Sans, sans-serif';ctx.fillStyle='#967367';ctx.fillText('no Além da Página',525,790);
+ ctx.fillStyle='#ffd272';ctx.font='700 52px Georgia, serif';ctx.fillText(rating?'★'.repeat(rating)+'☆'.repeat(5-rating):'☆ ☆ ☆ ☆ ☆',490,930);
+ if(note){ctx.fillStyle='rgba(255,244,226,.92)';ctx.beginPath();ctx.roundRect(70,1280,920,230,25);ctx.fill();ctx.fillStyle='#6b392e';ctx.font='400 30px Plus Jakarta Sans, sans-serif';storyWrapText(ctx,'“'+note+'”',115,1360,820,43,4)}
+ const auraImage=await new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src='./aura_mascote.webp'});if(auraImage){ctx.save();ctx.beginPath();ctx.arc(900,1160,70,0,Math.PI*2);ctx.clip();drawCover(auraImage,830,1090,140,140);ctx.restore();ctx.strokeStyle='#fff8e9';ctx.lineWidth=5;ctx.beginPath();ctx.arc(900,1160,70,0,Math.PI*2);ctx.stroke()}
+ ctx.fillStyle='#fff8e9';ctx.textAlign='center';ctx.font='800 28px Plus Jakarta Sans, sans-serif';ctx.fillText('Ver no portal ↗',540,1745);ctx.font='400 21px Plus Jakarta Sans, sans-serif';ctx.fillText('Compartilhado pelo Além da Página',540,1785);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Não foi possível preparar a arte.');const file=new File([blob],'alem-da-pagina-story.png',{type:'image/png'});const url='https://laviniastefani31-byte.github.io/Al-m-da-P-gina/portal/';if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})))await navigator.share({files:[file],title:'Minha leitura no Além da Página',text:'Minha leitura no Além da Página 🧡 '+url,url});else if(navigator.share)await navigator.share({title:'Minha leitura no Além da Página',text:'Minha leitura no Além da Página 🧡 '+url,url});else notify('Seu navegador não oferece compartilhamento direto neste aparelho.');
 }
 function setupStoryTemplates(root){
  const editor=root.querySelector('[data-story-editor]');if(!editor)return;
