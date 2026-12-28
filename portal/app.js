@@ -3,7 +3,7 @@ import {mountPushAdmin,pushOwner} from './push-admin.js?v=1';
 import {mountPush,disconnectPush} from './push.js?v=20261222-04';
 import {cover,prepareImage,photoInput,hydrateMedia,clearMedia} from './media.js?v=12';
 import {bookRequestCatalog} from './book-catalog.js?v=20261228-01';
-import {db,clearReads,preview,configured} from './data.js?v=11';
+import {db,clearReads,preview,configured} from './data.js?v=12';
 import {attendance,esc as e,safeUrl,today,monthNow,brDate,monthLabel,eventDay,money,monthsBetween,dueDate,paymentState,csv,validateBirth,dateTimeInput,toIso} from './core.js?v=11';
 function applicationMailSummary(x,rows){if(x.kind!=='Clube')return '';const labels={pending:'Aguardando envio',sending:'Em processamento',sent:'Envio aceito',failed:'Falha no envio'};const items=rows.filter(r=>r.application_id===x.id);if(!items.length)return '';return '<p class="hint">'+items.map(r=>e((r.email_kind==='received'?'Inscrição':'Boas-vindas')+': '+(labels[r.status]||r.status))).join(' · ')+'</p>'}
 function applicationWhatsAppLink(x,details){
