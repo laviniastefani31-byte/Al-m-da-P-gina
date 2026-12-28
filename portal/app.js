@@ -107,6 +107,21 @@ const prizeEditor=value=>{const items=prizeItems(value);return '<div class="priz
 const status={pending:'Aguardando aprovação',active:'Ativa',inactive:'Inativa',submitted:'Aguardando confirmação',confirmed:'Confirmado',rejected:'Rejeitado',unpaid:'Não enviado',overdue:'Em atraso',reading:'Lendo',finished:'Concluído',want:'Quero ler',sent:'Enviado',delivered:'Entregue'};
 const birthdayText=p=>p.birthday_day&&p.birthday_month?'🎂 Aniversário: '+String(p.birthday_day).padStart(2,'0')+'/'+String(p.birthday_month).padStart(2,'0'):'';
 const birthdayLine=p=>birthdayText(p)?'<small class="birthday-line">'+e(birthdayText(p))+'</small>':'';
+const birthdayCard=(p,comments=[],people=[],likes=[],hunt=null)=>{
+ const now=today().split('-').map(Number),isToday=Number(p.birthday_month)===now[1]&&Number(p.birthday_day)===now[2];
+ const rows=comments.filter(x=>x.birthday_member_id===p.id).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
+ const personName=id=>people.find(x=>x.id===id)?.name||'Integrante';
+ const commentMarkup=rows.length?rows.map(x=>{
+  const authorProfile=people.find(y=>y.id===x.author_id)||{name:personName(x.author_id)};
+  const count=likes.filter(y=>y.comment_id===x.id).length;
+  const liked=likes.some(y=>y.comment_id===x.id&&y.member_id===user?.id);
+  const date=x.created_at?brDate(x.created_at):'';
+  return '<article class="birthday-comment" style="padding:12px 14px;margin-top:10px;border:1px solid #ead7bf;border-radius:16px;background:#fffaf3"><div style="display:flex;align-items:center;gap:9px">'+avatar(authorProfile)+'<div><strong>'+e(personName(x.author_id))+'</strong>'+(date?'<small style="display:block;color:#9a7669">'+e(date)+'</small>':'')+'</div></div><p class="pre-line" style="margin:10px 0 8px">'+e(x.body||'')+'</p><div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn outline small" data-action="birthday-like:'+e(x.id)+'">'+(liked?'♥':'♡')+' '+count+'</button>'+(x.author_id===user?.id?'<button type="button" class="btn outline small" data-action="delete-birthday-comment:'+e(x.id)+'">Excluir</button>':'')+'</div></article>';
+ }).join(''):'<p class="hint">Ainda não tem parabéns por aqui. Seja a primeira! 🧡</p>';
+ const todayButton=isToday?'<button type="button" class="btn small" data-action="birthday:'+e(p.id)+'">♡ Dar parabéns</button>':'';
+ const secret=hunt?'<button type="button" class="birthday-secret" data-action="secret-public:'+e(hunt.id)+'" aria-label="Mimo escondido" style="border:0;background:transparent;opacity:.22;font-size:20px;cursor:pointer">'+e(hunt.emoji||'✦')+'</button>':'';
+ return '<article class="birthday-person-card" style="display:flex;gap:14px;align-items:flex-start;padding:16px;margin:12px 0;border:2px solid #ead2ad;border-radius:22px;background:#fffaf3"><div>'+avatar(p)+'</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h3 style="margin:0;color:#65382f">'+e(p.name)+'</h3>'+birthdayLine(p)+'</div><div style="display:flex;align-items:center;gap:4px">'+secret+todayButton+'</div></div><div style="margin-top:12px">'+commentMarkup+'</div></div></article>';
+};
 const badgeList=(id,b,a)=>{const earned=b.filter(y=>y.member_id===id).map(y=>a.find(z=>z.id===y.badge_id)).filter(Boolean);return earned.length?'<div class="badge-list">'+earned.map(x=>tag((x.symbol||'🏅')+' '+x.title)).join('')+'</div>':''};
 const allBirthdays=async()=> (await db.list('profiles',{},'id,name,access,birthday_month,birthday_day,avatar_path')).filter(p=>p.access==='active'&&p.birthday_day&&p.birthday_month);
 const nameOf=(people,id)=>people.find(p=>p.id===id)?.name||'Integrante';
